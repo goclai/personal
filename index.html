@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>unworq</title>
+<meta name="description" content="unworq — a personal corner of the internet by Jonathon Ende.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f1ec,#141414);--ink:light-dark(#1b1b1b,#f1efe9);--mut:light-dark(#6b675f,#9c988f);--acc:#e2552d}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Inter,system-ui,sans-serif;display:flex;flex-direction:column}
+main{flex:1;display:flex;flex-direction:column;justify-content:center;padding:48px clamp(24px,8vw,120px)}
+h1{font-family:Fraunces,Georgia,serif;font-weight:600;font-size:clamp(64px,16vw,200px);line-height:.9;letter-spacing:-.04em;margin:0}
+h1 span{color:var(--acc)}
+p{font-size:clamp(17px,2vw,21px);max-width:34ch;margin:28px 0 0;color:var(--mut)}
+footer{padding:24px clamp(24px,8vw,120px);font-size:14px;color:var(--mut)}
+</style>
+</head>
+<body>
+<main>
+  <h1>unworq<span>.</span></h1>
+  <p>A personal corner of the internet by Jonathon Ende. Pages here are shared by link.</p>
+</main>
+<footer>© <span id="y">2026</span> Jonathon Ende</footer>
+<script>document.getElementById('y').textContent=new Date().getFullYear()</script>
+</body>
+</html>

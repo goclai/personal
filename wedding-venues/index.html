@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding venue shortlist</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:opsz,wght@6..12,400;6..12,600;6..12,800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#161616);--ink:light-dark(#222222,#f2f2f2);--mut:light-dark(#6a6a6a,#a8a8a8);--line:light-dark(#e6e6e6,#333);--soft:light-dark(#f7f7f7,#222);--acc:#ff385c;--land:light-dark(#efe9df,#2a2a28);--land2:light-dark(#f8f4ee,#222220);--sea:light-dark(#cfe6f0,#14262e)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{line-height:1.1;margin:0}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a{color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line);padding:14px 24px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 24px}
+@media(max-width:900px){header{padding:10px 16px;gap:8px}header h1{font-size:19px}header .chips{flex-wrap:nowrap;overflow-x:auto;width:calc(100% + 32px);scrollbar-width:none;margin:0 -16px;padding:0 16px 2px}header .chips::-webkit-scrollbar{display:none}header .chip{flex:none;padding:8px 14px}}
+header h1{font-size:22px;font-weight:800;letter-spacing:-.01em}
+header h1 span{color:var(--acc)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:9px 16px;font-size:14px;font-weight:600;min-height:40px}
+.chip:hover{border-color:var(--ink)}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+</style>
+<header>
+  <h1>Wedding venue <span>shortlist</span></h1>
+  <div class="chips" id="chips" role="group" aria-label="Filter venues">
+    <button class="chip" data-f="all" aria-pressed="true">All 8 venues</button>
+    <button class="chip" data-f="fly" aria-pressed="false">Easy to fly into</button>
+    <button class="chip" data-f="private" aria-pressed="false">Whole-property takeover</button>
+    <button class="chip" data-f="dance" aria-pressed="false">Line-dancing energy</button>
+    <button class="chip" data-f="drive" aria-pressed="false">Short drive from North FL</button>
+  </div>
+</header>
+
+<style>
+main{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:0}
+#left{padding:24px 24px 60px}
+#right{position:sticky;top:73px;height:calc(100vh - 73px);padding:16px 16px 16px 0}
+.mapbox{height:100%;border-radius:16px;overflow:hidden;background:var(--sea);position:relative;border:1px solid var(--line)}
+.mapbox svg{width:100%;height:100%;display:block}
+.fab{display:none}
+@media(max-width:900px){
+ main{grid-template-columns:minmax(0,1fr)}
+ #left{padding:16px 16px 96px}
+ #right{display:none;position:fixed;left:0;right:0;bottom:0;top:var(--hh,60px);height:auto;padding:0;z-index:4;background:var(--bg)}
+ body.map #right{display:block}
+ .mapbox{border-radius:0;border:0}
+ #map .mapkey{top:12px;bottom:auto;right:12px;font-size:11.5px}
+ .pin circle{r:15px}.pin.on circle{r:18px}.pin text{font-size:14px}
+ .fab{display:flex;align-items:center;gap:8px;position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:6;background:#222;color:#fff;border:0;border-radius:999px;padding:12px 20px;min-height:48px;font-weight:800;font-size:15px;box-shadow:0 4px 14px #0005}
+}
+</style>
+<main>
+<section id="left" aria-live="polite"></section>
+<button class="fab" id="fab">Show map</button>
+<aside id="right"><div class="mapbox" id="map"></div></aside>
+</main>
+
+<style>
+.lead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+.lead h2{font-size:clamp(26px,3vw,34px);font-weight:800;letter-spacing:-.02em}
+.note{color:var(--mut);font-size:14px;margin:0 0 20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:28px 20px}
+.card{all:unset;display:block;cursor:pointer;border-radius:14px}
+.card:focus-visible{outline:3px solid var(--acc);outline-offset:4px}
+.ph{position:relative;aspect-ratio:4/3;border-radius:14px;overflow:hidden;background:var(--soft)}
+.ph img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s}
+.card:hover .ph img{transform:scale(1.04)}
+.badge{position:absolute;top:10px;left:10px;background:var(--bg);color:var(--ink);font-weight:800;font-size:13px;border-radius:999px;padding:4px 10px;box-shadow:0 1px 4px #0003}
+.num{position:absolute;top:10px;right:10px;width:30px;height:30px;border-radius:50%;background:var(--acc);color:#fff;font-weight:800;display:grid;place-items:center;font-size:14px}
+.cnt{position:absolute;right:10px;bottom:10px;background:#000a;color:#fff;font-size:12px;font-weight:700;border-radius:999px;padding:3px 9px}
+.card h3{font-size:16px;font-weight:800;margin-top:10px}
+.card .loc{color:var(--mut);font-size:15px}
+.card .pr{margin-top:4px;font-size:15px}
+.card .pr b{font-weight:800}
+.card.hot .ph{outline:3px solid var(--acc);outline-offset:-3px}
+.cheat{margin-top:40px;background:var(--soft);border-radius:16px;padding:22px}
+.cheat h3{font-size:18px;font-weight:800;margin-bottom:10px}
+.cheat ul{margin:0;padding-left:18px}.cheat li{margin:4px 0}
+.empty{color:var(--mut);padding:30px 0}
+</style>
+
+<style>
+.dnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:16px;flex-wrap:wrap}
+.back{background:none;border:0;font-weight:800;padding:10px 12px 10px 0;min-height:44px;text-decoration:underline}
+.pn{display:flex;align-items:center;gap:8px;color:var(--mut);font-size:14px}
+.pn button{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--bg);font-size:18px}
+.pn button:hover{border-color:var(--ink)}
+.dt h2{font-size:clamp(30px,3.6vw,44px);font-weight:800;letter-spacing:-.02em}
+.sub{display:flex;flex-wrap:wrap;gap:6px 14px;color:var(--mut);margin:8px 0 18px;font-size:15px}
+.sub a{color:var(--ink);font-weight:700}
+.gal{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:16/9;background:var(--soft)}
+.track{display:flex;height:100%;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none}
+.track::-webkit-scrollbar{display:none}
+.track img{flex:0 0 100%;width:100%;height:100%;object-fit:cover;scroll-snap-align:start}
+.gb{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:#fffe;color:#222;font-size:22px;box-shadow:0 1px 6px #0004}
+.gp{left:12px}.gn{right:12px}
+.gc{position:absolute;right:12px;bottom:12px;background:#000a;color:#fff;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px}
+.credit{color:var(--mut);font-size:12.5px;margin:6px 0 0}
+.thumbs{display:flex;gap:8px;overflow-x:auto;margin-top:10px;padding-bottom:4px;scrollbar-width:thin}
+.thumbs button{flex:none;width:84px;height:60px;padding:0;border:2px solid transparent;border-radius:10px;overflow:hidden;background:none;opacity:.7}
+.thumbs button.on{border-color:var(--ink);opacity:1}
+.thumbs img{width:100%;height:100%;object-fit:cover;display:block}
+@media(max-width:600px){.thumbs button{width:64px;height:48px}}
+@media(max-width:600px){.gal{aspect-ratio:4/3;border-radius:14px}.gb{display:none}}
+.tags{display:flex;flex-wrap:wrap;gap:8px;margin:16px 0 4px}
+.tag{background:var(--soft);border-radius:999px;padding:6px 12px;font-size:14px;font-weight:600}
+.facts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border:1px solid var(--line);border-radius:16px;margin:22px 0}
+.facts div{padding:16px;border-left:1px solid var(--line)}
+.facts div:first-child{border-left:0}
+.facts b{display:block;font-size:clamp(18px,2vw,24px);font-weight:800;line-height:1.15}
+.facts span{color:var(--mut);font-size:13px}
+@media(max-width:600px){.grid{grid-template-columns:minmax(0,1fr);gap:24px}.bar{grid-template-columns:118px minmax(0,1fr) 62px;font-size:14px}.dt h2{font-size:28px}.setting{font-size:16px}.facts div{padding:12px}.mapkey{font-size:11px}
+.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts div:nth-child(3){border-left:0}.facts div:nth-child(n+3){border-top:1px solid var(--line)}}
+.drive{margin:8px 0 28px}
+.drive h3,.blk h3{font-size:20px;font-weight:800;margin-bottom:12px}
+.bar{display:grid;grid-template-columns:150px minmax(0,1fr) 72px;align-items:center;gap:10px;margin:8px 0;font-size:15px}
+.bar i{display:block;height:12px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i em{display:block;height:100%;background:var(--ink);border-radius:6px}
+.bar.best i em{background:var(--acc)}
+.bar b{text-align:right;font-weight:800}
+.sfl{margin-top:14px;background:var(--soft);border-radius:12px;padding:12px 14px;font-size:15px}
+.blks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 32px}
+@media(max-width:600px){.blks{grid-template-columns:minmax(0,1fr)}}
+.blk{border-top:1px solid var(--line);padding:20px 0}
+.blk p{margin:0}
+.setting{font-size:18px;line-height:1.5;margin:0 0 22px;max-width:62ch}
+.spaces{margin:28px 0 8px}.spaces h3,.blk2 h3{font-size:20px;font-weight:800;margin-bottom:12px}
+.sp{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr) 48px;gap:12px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+.sp b{display:block;font-weight:800}.sp span{color:var(--mut);font-size:14px}
+.sp i{display:block;height:10px;border-radius:5px;background:var(--line);overflow:hidden}.sp i em{display:block;height:100%;background:var(--acc);border-radius:5px}
+.sp strong{text-align:right;font-weight:800}
+.fine{color:var(--mut);font-size:13px;margin:8px 0 0}
+.blk2{border-top:1px solid var(--line);padding:20px 0;margin-top:16px}.blk2 ul{margin:0;padding-left:20px}.blk2 li{margin:6px 0}.blk2 p{margin:0}
+.srcs{font-size:14px;color:var(--mut);margin-top:16px}.srcs a{color:var(--ink);font-weight:700}
+@media(max-width:600px){.sp{grid-template-columns:minmax(0,1fr) 48px}.sp i{grid-column:1/-1;grid-row:2}}
+.catch{margin-top:8px;border:2px solid var(--acc);border-radius:16px;padding:18px 20px}
+.catch h3{color:var(--acc);font-size:18px;font-weight:800;margin-bottom:6px}
+.catch p{margin:0}
+.ask{color:var(--mut);font-size:14px;margin-top:18px}
+</style>
+
+<style>
+.st{fill:var(--land);stroke:var(--bg);stroke-width:1.4}
+.st.focus{fill:var(--land2)}
+.sl{font:800 11px "Nunito Sans",sans-serif;fill:var(--mut);letter-spacing:.12em;text-anchor:middle;opacity:.7}
+.city circle{fill:var(--ink)}
+.city text{font:700 11px "Nunito Sans",sans-serif;fill:var(--ink)}
+.pin{cursor:pointer}
+.pin circle{fill:var(--bg);stroke:var(--ink);stroke-width:1.5;transition:r .2s}
+.pin text{font:800 11px "Nunito Sans",sans-serif;text-anchor:middle;dominant-baseline:central;fill:var(--ink);pointer-events:none}
+.pin.on circle{fill:var(--acc);stroke:var(--acc)}
+.pin.on text{fill:#fff}
+.pin.dim{opacity:.25}
+.pin:focus-visible circle{stroke:var(--acc);stroke-width:4}
+.tip rect{fill:var(--bg);stroke:var(--line)}
+.tip text{font:800 13px "Nunito Sans",sans-serif;fill:var(--ink)}
+.tip .t2{font-weight:600;fill:var(--mut);font-size:11.5px}
+.ap rect{fill:#3b4b5c}.ap path{fill:#fff}
+.ap text{font:600 10.5px "Nunito Sans",sans-serif;fill:var(--mut)}
+.ap .code{font-weight:800;fill:var(--ink)}
+.ap.hub text{font-size:11.5px}
+.ap.lit rect{fill:var(--acc)}.ap.lit text{fill:var(--ink)}
+.route{stroke:var(--acc);stroke-width:2;stroke-dasharray:5 4;fill:none}
+.mapkey{position:absolute;left:12px;bottom:12px;background:var(--bg);border-radius:10px;padding:6px 10px;font-size:12px;color:var(--mut);box-shadow:0 1px 4px #0002}
+</style>
+
+<script>
+{
+const MAP={"states":[{"id":"01","name":"Alabama","d":"M20.7,373.5L32.8,371.6L33,370.1L36.1,372.5L34.1,374.2L32,373.2L28.1,373.3L23.7,374.4ZM28.5,32.5L28.5,31.5L61,31.9L74.6,31.9L109.2,32.7L129.4,32.8L137.4,32.7L171.8,33L185,33.3L188.3,53.5L193.2,81.4L197.1,105.1L199.9,123.5L203.2,142.8L210.3,187L212.3,188.9L211.4,191.2L214.2,193.9L215.3,203.1L217.5,207.5L221.2,211.8L221.8,216.8L223.8,219L221.6,226.2L225.5,227.9L228.1,230.4L225.9,233.6L223.5,233.6L224,235L220.9,236.3L218.1,239.5L218.8,242.9L218.3,248.2L216.8,253.4L213.8,257.8L213.1,260.6L214.4,268.1L214,270.8L218.1,276.1L218.8,283.4L217.3,286.9L217.7,289.5L216,294.3L216.2,299.1L214.7,300.4L215.7,303.5L215.1,306.7L219.4,312.3L220.9,316.1L221.4,319.8L206.9,319.8L191.5,320.1L167.7,320.4L130,320.4L100.8,319.9L64.9,320.1L65.5,322.4L62.7,329.3L63.1,330.7L68.1,335.5L68.8,337.9L76.6,342.7L77.2,346.9L74,353L74.6,356.3L78.9,359.4L75,361.5L73.3,366.4L71.4,367.3L72.9,368.8L69.6,370.3L61.4,372.4L52.7,373.9L40.6,374.1L44.5,371.7L47.1,373.2L54.7,371.6L55.3,369.6L52.1,366.7L50.6,364.1L46.3,361.3L44.7,355.9L46.7,351.4L46,346.8L44.5,343.9L40.2,342L36.9,344.8L37.4,347.1L35.4,350.5L35.6,353L34.3,354.9L34.1,363.6L32.4,367.5L29.2,367.8L29.4,365.6L25,363.2L21.8,364.2L20.7,362.8L16.8,364.1L16.2,350.8L15.5,329.2L14.2,303.7L12.1,256.7L14,239.4L18.5,195.8L19.6,182.7L26.8,113.2L28.1,103.2L32.2,62.9L34.8,40L31.3,37.8Z"},{"id":"12","name":"Florida","d":"M477.9,739.5L480.9,736L482,737.9L479,740.4ZM471.8,743L473.8,740.8L476.2,740.6L475.1,742.5ZM455.4,749.4L466.6,744.3L467.9,746L458.2,750.6ZM413.8,758.6L417.9,752.6L422.3,750L427.7,747.5L428.3,746.2L436.1,742.4L444.3,746.2L445.2,749.2L448.2,751.7L447.4,752.3L438.7,755L438.1,753.5L432.2,753.8L431.6,755.1L421.6,759.3L413.8,760.2ZM401.7,760.3L410.1,759L408,761.4L404.3,762.2L401.5,761.7ZM392.6,759L393.9,757L396.5,757.6L395.4,759.9ZM386.5,616.1L387.6,617.2L391.7,629.4L393.5,631L397.1,632.5L398.7,631.6L401.7,632.8L398.7,634.6L396.7,634.6L392.2,631.7L390.6,630.1L387.8,623.5L386.5,619ZM346.3,754.4L349.5,753.7L350.4,755L346.1,755.5ZM241.5,404.2L247.8,401.3L247.8,403.1L244.3,405.3L241.9,405.6ZM221.4,319.8L222.7,324.6L225.1,327.7L225.5,332.7L226.8,337.3L229.8,340.2L259.3,341.7L315.8,345L360.3,348.1L389.6,350.2L388.5,351L388.9,354.4L390.4,356L389.8,360.3L392.2,364.8L400.2,364L400.2,359.5L401.5,356.7L402.1,349.5L399.5,344.1L400.4,340.5L400.2,337.5L401.9,336.5L401,335.1L403.6,335.6L405.6,332L408.8,332.4L410.3,334.4L414,334.6L417.9,336.3L419.4,337.8L426.6,338.9L430.3,340L433.3,339.1L436.1,340.3L437,341.1L436.1,347.9L436.8,353.4L435.9,354.7L438.1,356.2L438.9,361.9L439.1,368.7L444.1,392L446.9,399.7L446.9,402.8L453,420.8L459.9,437.9L466.2,451.5L480.3,475.9L488.5,487.7L489.4,491.4L491.5,496.3L487.6,499.7L486.8,502.9L486.5,508L487.6,515.6L488.9,521.3L492.4,529.8L500,545.5L503.2,555.2L504.3,560.2L505.4,561.9L507.8,570L511.4,578.9L513.4,582.7L514.7,588.2L517.5,594.5L521.2,609.5L521,623.2L519.4,633.3L518.4,645.4L517.7,647.6L516,664.1L516,673.8L515.3,678.4L513.8,683.1L513.8,685.6L512.5,684.3L513.2,681.3L512.1,680.2L508.6,681.6L506.5,687.5L505.2,688.5L504.9,692.2L503.2,694.4L502.8,698.9L503.9,700.8L503.4,703.5L504.7,704.4L503,707.4L501.3,708.2L501,711L505.6,708.7L511,697.6L512.5,695.3L512.5,697.6L510.8,702.4L503.4,715.1L501.5,719.8L496.1,725.1L488.7,733.1L483.5,736.8L482.9,736.1L490.2,729.2L493.3,726.9L494.8,723.9L495.4,719.2L496.5,717.4L495.2,716.1L493.3,716.7L491.7,715.2L490.4,716.2L483.1,717.5L480,719.8L478.1,720.2L474.2,717.6L470.3,718.4L468.8,720.7L462.9,721.7L458,722.1L454.3,719.1L452.6,715.2L453,710.7L454.3,707.2L455.6,707.4L455.2,704.6L452.6,699L450.2,696.3L450.6,694.4L448.9,690.8L446.5,689L445.4,684.1L444.1,683.1L441.7,683.9L439.8,678.1L434.6,676.3L434.4,675.4L429.8,673.2L425.3,670.1L422.9,670.8L421.2,673.1L417.7,665.8L414.5,657.3L413.4,647.3L411.9,641L410.3,637.7L404.3,631.2L401.9,630.6L401.7,627.6L399.1,626.3L399.1,630L396.1,630.6L395.8,626.8L394.1,620.3L391.5,617.3L392.2,615.9L395,616.1L396.9,618.4L399.3,609.1L398.9,604.1L397.1,603.3L397.1,601L398.9,600.4L398,598.6L395.4,598.8L394.3,600.8L391.9,601.4L393.7,610L391.7,611.2L387.4,611.8L386.3,614.7L386.3,610.3L385,607.4L381.3,602L375.7,591.7L373.8,586.2L369.7,578.1L363.8,569.4L360.8,566.1L359.9,562.7L357.7,559.2L359.9,560.3L360.1,562L363.4,560.3L365.5,556.1L368.1,554.4L371,548.7L373.8,546.7L373.3,545.4L376.4,543.8L378.7,538.9L377.7,534.5L372.9,533.3L374,539.9L369.2,538.2L370.5,536.2L370.3,532.4L369.2,530.1L361,525.9L361.2,529.7L358.8,531.4L361.2,533.5L364.7,533.9L367.1,540.3L364.9,542.8L364.9,546.4L364,548L359.5,548.3L358.8,550.2L360.3,552.4L358.4,554.2L357.5,551.9L358,547L354.9,542L353,540.5L351.3,537.1L352.6,526.4L351.5,522.6L350.6,512.9L352.6,512.9L352.6,518.3L353.4,523.6L355.4,524L354.5,515L356.4,512.8L356.7,510.4L358.4,507.8L358.4,505.6L359.9,502.6L359.9,500.3L361.9,497.6L362.1,492.2L363.2,487.3L361.9,483.4L362.3,480.1L359.5,478.4L360.3,475.9L358.4,469.5L361,465.7L356.4,459.2L357.1,457.3L355.4,454.1L353.2,453.9L354.3,451.9L354.1,449L352.6,448.2L342.4,446.9L340.4,449.9L338.9,450.1L337,444.2L337.6,441.5L334.6,439.6L332,439.1L331.6,435.4L330,431.9L327.7,429.2L324.4,428.9L323.3,426.3L318.1,423.4L318.1,416.8L317.3,412.8L314.7,412.4L312.5,410.1L309.7,409.1L306.9,405.5L306.9,403L304.9,400.9L303.8,397.8L300.8,395.2L294.8,391.5L286.1,387.2L280.5,382.7L278.1,382.8L272.5,384.8L265.7,383L265.5,385.1L259.9,389.3L261.9,395.2L261.2,396.9L259,397.3L255.8,396.4L254.7,394.8L249.5,396.1L242.8,400.5L228.7,408.4L227.4,408.3L228.9,405.6L226.8,404.9L225.3,407.3L222,409.7L214.2,409.6L217,412.6L217.5,414.8L220.9,416.1L227.4,413L233.7,410.6L239.6,405.6L240.2,406.4L235,411.3L228.9,413.8L221.4,417.7L218.8,418.6L216.6,416.6L213.1,415.3L208.2,412.3L204.1,411.8L200.4,413.5L197.6,407.9L196.5,400.8L198.2,398.3L198.2,404.6L199.5,410L201,411.3L203.2,409L203.4,403.2L199.7,396.9L195.8,393.3L192.2,392.6L188.9,390.2L185.4,385.9L179.6,383.1L174.8,379L166,373.3L155.8,368.7L143.2,364.5L136.5,363.3L123.1,362.2L116,362.5L105.8,364L91.7,367L84.8,367.9L83.3,367.3L69.6,370.3L72.9,368.8L71.4,367.3L73.3,366.4L75,361.5L78.9,359.4L74.6,356.3L74,353L77.2,346.9L76.6,342.7L68.8,337.9L68.1,335.5L63.1,330.7L62.7,329.3L65.5,322.4L64.9,320.1L100.8,319.9L130,320.4L167.7,320.4L191.5,320.1L206.9,319.8Z"},{"id":"13","name":"Georgia","d":"M185,33.3L193.4,33.4L222.9,33L262.5,33L304.9,33.1L304.7,32.7L335.7,32.1L335,36.6L328.3,40.9L322.7,47.6L322.9,49.8L321.2,51.5L321.8,55.5L328.3,60.7L332,61.1L337,67.7L341.9,70.9L348,69.9L349.7,70.6L351.5,74.6L352.1,78.6L354.7,80.5L355.4,83.7L357.7,86.9L357.7,90.1L359.3,94.4L361.9,95.9L363.6,100.1L366.6,103.1L369,109.4L371,109.4L375.1,113.9L381.3,117.2L387.6,123.3L388.5,127.1L390.4,129.6L390.6,132.1L393.5,134.5L396.1,134.6L399.7,136.9L403.6,142.7L406.9,144.3L407.7,145.8L406.2,148.5L407.1,150.9L406.2,152.9L412.3,158L411.4,159.8L414.2,162.4L416.6,162.1L416.2,164.7L417.9,167.4L423.8,170.8L425.7,170.8L429.2,174.4L433.3,177L432.2,181.2L434.8,185.1L435.2,188.1L437.2,189.1L437.2,194.3L438.1,196.3L437,199L438.3,199.5L439.1,202.5L438.1,205L440.7,208L446.1,209.6L446.1,211L451,216L450.2,218L453.4,224.5L454.3,224.2L455.6,228.9L453.4,231.6L455.8,235.7L454.9,237.3L456,241.1L460.6,243.2L462.9,242.1L467.7,246.5L469.7,246.7L472.3,247.4L471.2,251.3L468.1,253.1L466,252.2L464.7,255.1L466.8,255.6L463.4,259.3L458.8,257.9L458.2,261.3L460.6,262L458.6,265.6L454.9,268.9L451.3,268.1L450.6,269L453.2,271L454.9,270.7L454.7,275.9L453.2,279.6L447.1,281.2L447.1,282.5L450.8,281.9L452.1,283.4L447.1,291.3L445.8,296.9L447.4,297.7L446.3,299.5L445.2,305.4L442.4,306.7L440.7,310.3L438.7,310.4L438.7,314.7L437.2,318.9L435.7,318.8L433.1,321.4L435.9,322.9L438.3,321.4L438.5,326.3L435,336.1L436.1,340.3L433.3,339.1L430.3,340L426.6,338.9L419.4,337.8L417.9,336.3L414,334.6L410.3,334.4L408.8,332.4L405.6,332L403.6,335.6L401,335.1L401.9,336.5L400.2,337.5L400.4,340.5L399.5,344.1L402.1,349.5L401.5,356.7L400.2,359.5L400.2,364L392.2,364.8L389.8,360.3L390.4,356L388.9,354.4L388.5,351L389.6,350.2L360.3,348.1L315.8,345L259.3,341.7L229.8,340.2L226.8,337.3L225.5,332.7L225.1,327.7L222.7,324.6L221.4,319.8L220.9,316.1L219.4,312.3L215.1,306.7L215.7,303.5L214.7,300.4L216.2,299.1L216,294.3L217.7,289.5L217.3,286.9L218.8,283.4L218.1,276.1L214,270.8L214.4,268.1L213.1,260.6L213.8,257.8L216.8,253.4L218.3,248.2L218.8,242.9L218.1,239.5L220.9,236.3L224,235L223.5,233.6L225.9,233.6L228.1,230.4L225.5,227.9L221.6,226.2L223.8,219L221.8,216.8L221.2,211.8L217.5,207.5L215.3,203.1L214.2,193.9L211.4,191.2L212.3,188.9L210.3,187L203.2,142.8L199.9,123.5L197.1,105.1L193.2,81.4L188.3,53.5Z"},{"id":"37","name":"North Carolina","d":"M780.9,-37.2L784.8,-36L787.4,-31.2L787.6,-28.2L784.4,-28.8L784.8,-31.7ZM763.6,27.1L765.3,23.3L767.1,23.3L777.3,17.8L780.5,17.1L783.5,15L786.1,14.9L789.6,12.6L792.4,12L793.5,7.3L795.9,-8.7L795.9,-12.2L794.1,-18.2L792.8,-24.9L793.5,-24.8L795.9,-18L797,-12L796.3,-3.3L793.1,14.9L787.9,15.4L777,19.4L767.7,24.4ZM422,-86L440.2,-84.9L452.1,-84.7L472.7,-83.8L480.7,-84L505.4,-82.7L515.8,-82.5L552.6,-82.4L613,-82.4L629,-82.7L686.1,-82.7L709.1,-82.6L709.1,-83.3L715.8,-83.1L741.8,-83.1L772.5,-83.1L772.9,-79.4L776.6,-63.6L780.1,-53.5L785,-43.5L792.6,-26.1L790.7,-27L786.8,-36.4L783.7,-41.5L780.9,-42.2L779,-53.3L775.5,-63.3L773.8,-64.8L774.4,-67.3L773.4,-73L771.2,-74.9L770.3,-78L764.9,-78.9L764.7,-81.4L761.9,-80.2L763.2,-76.2L766.6,-73.1L769,-73.8L769,-69.5L772.3,-60.8L774.2,-56.9L774,-55.2L776.4,-50.4L776.4,-47.4L772.3,-51.5L772.5,-53.9L769.7,-57.8L769,-60.2L766.4,-61L767.7,-58.5L767.1,-56.7L770.1,-54.2L763.4,-55.8L756.5,-63.4L753.2,-64.2L757.3,-58L759.5,-56.9L760.8,-53.5L758.9,-52.1L753.7,-51.2L749.1,-55.7L750.6,-51.7L752.8,-49.9L751.3,-49L744.6,-51.9L741.8,-52.2L740.7,-54.1L736.8,-55.6L741.8,-51L746.3,-49.5L744.8,-48.3L739.6,-47.8L736.8,-43.8L733.3,-42.4L729.6,-42.4L727.9,-44.4L723.6,-45.2L721,-53L721,-56.9L723.6,-61.9L722.5,-62.7L719.5,-57.8L719,-53L720.8,-46.9L723.1,-42L722.1,-39.3L723.8,-37.1L732.4,-37.8L740.5,-40.8L742.4,-37.6L745.2,-38L748,-39.9L753.7,-41.5L760.6,-41.4L763.6,-38.8L763.6,-36L760.6,-31.1L761.2,-27.5L761.7,-17.1L763.6,-17.4L765.1,-24.7L765.8,-34.3L768.8,-36.9L767.5,-39L770.5,-40.3L776,-38.9L779.4,-32.9L780.9,-28.8L780.1,-25.4L781.6,-19.2L779.9,-17.6L780.7,-14.1L777.9,-10.7L774.2,-10.1L772.9,-11.2L770.8,-10.2L769.5,-7.6L767.3,-7.1L766.6,-4.3L765.1,-3.6L763.6,0.9L760.8,1.8L760.2,4.8L756.5,6.4L755.8,7.9L750.2,6.3L743.9,6.5L738.3,5.4L737.2,3.8L735,4.7L731.8,1.8L729,-5.5L735.7,-5.7L736.8,-8.5L730.7,-6.9L728.1,-7.6L726.2,-5.5L728.1,-1.9L729.4,3.6L727.9,3.6L721.6,0.6L718.6,1.2L714.3,-1L707.6,-2.9L702.6,-5.9L702.4,-4.1L706,-0.2L710.6,0.1L724.2,6.6L734.2,8.4L735.9,10.4L736.1,12.9L734.6,16.4L731.8,19.9L732,21.6L730.1,25L726.8,27.7L716,34.7L705.2,27.7L705.4,31.8L710.6,35.2L718.4,38L726.2,32.9L729,32.8L734.8,30.9L735.7,27L738.1,27.8L738.7,32L740.5,34L744.4,34.3L742.4,29.6L746.7,31.4L747.2,36.8L743.5,41.5L739.6,42.3L739.6,44.5L737.2,45.7L734.2,51L732.7,55.5L729,54.2L729.2,49.2L727,48L727.3,53.2L723.8,53.6L732.9,57.6L737.9,49.9L745,42.3L750.2,37.6L760.4,26.5L762.1,27.8L756,33L750.4,39.1L745.6,43L741.1,47.9L737.2,53.1L732.7,60.4L732,62.4L731.1,58.1L723.6,54.7L715.1,54.6L702.1,57L695.9,59.1L691.5,61.1L684.6,66.2L676.2,70.9L670.5,74.9L662.5,82L659.5,85.4L654.1,93.4L651.1,100.4L648.9,107.4L646.9,111.7L646.1,116L643.3,115.6L642.6,113.4L638.1,112.1L633.1,111.6L627,111.7L620.5,112.4L613,115.1L611.2,116.1L591.1,95.5L568.6,72.8L561.9,65.5L542.8,46.5L529.6,46.4L513.6,46L475.1,45.4L475.9,36.8L466.8,24.2L460.3,28.9L459.3,27.5L460.8,24.5L460.3,21.1L448.4,20.3L425.7,19.3L385,17.5L380,18.7L379,16.3L376.4,19.5L374.8,19L370.5,20.7L369.2,20.4L362.9,23.3L356.9,27.1L355.4,25.8L335.7,32.1L304.7,32.7L304.9,33.1L262.5,33L264.4,15.6L269.2,12.5L269.9,14.2L275.9,13.9L280.7,9.9L279.6,6.3L281.6,4.7L280.7,1.9L284.4,-2L287.2,-3L288.9,-6L292.4,-6.6L295.6,-9.4L312.9,-9.9L315.3,-13.1L320.1,-15.1L321.2,-16.8L323.3,-16.3L326.8,-19.4L327.7,-21.6L331.1,-21.9L332.9,-24.4L337.4,-26.3L342.6,-25.1L348.2,-32.5L347.6,-36.5L349.7,-38.4L353,-36.1L357.3,-42.4L364.5,-46.9L366.6,-44.3L365.5,-39.8L368.8,-38.5L374.8,-42.5L378.1,-48.5L381.3,-50.7L385,-52.1L387.6,-51.7L389.6,-53.9L393.7,-53.1L394.5,-49.9L397.8,-49.9L400.8,-51.7L408,-64.5L412.5,-67.9L414.9,-68.7L416.6,-67.2L420.3,-67.2L418.1,-72L419.7,-76.2L421,-76.9L420.1,-82.1Z"},{"id":"28","name":"Mississippi","d":"M9.9,374.7L16.4,375.5L13.4,376.7L10.8,376.2ZM-5.9,372.7L-2.5,372L4,373.7L5.3,374.6L0.1,374.3ZM-18.9,374.8L-15.7,374.4L-12.4,372.5L-13.3,374.2L-17.8,375.9ZM-29.3,373.2L-24.7,373.3L-23,372.5L-24.1,375.1L-26.3,375.5L-29.9,373.9ZM-150.3,177.3L-147.5,173.7L-152.5,169.9L-151.4,167.4L-149,168.3L-146,167.8L-145.3,166.4L-145.8,161.7L-142.9,158.5L-143.4,157.1L-145.5,157.9L-146.2,160.5L-148.8,156.3L-148.8,152.3L-143.8,146.7L-144.9,144.8L-147,149.3L-150.7,150.2L-152.9,148.7L-152.2,147.5L-148.6,146.9L-147.7,143.5L-150.7,141.8L-150.5,145L-154.4,146L-151.4,141L-154.2,137.1L-148.1,134.6L-148.6,132.5L-154,129.3L-153.5,127.6L-149.9,126.6L-148.3,128.8L-144.9,130.1L-142.3,129L-144,125.9L-146.8,126.8L-149,125.2L-148.8,121.5L-143.6,121.4L-141.9,122.5L-139.7,120.4L-143.2,118.7L-144.7,115.3L-140.8,110.4L-145.5,108.3L-144.9,106.5L-141.4,105.1L-140.3,107.8L-138,106.8L-139.5,103.9L-134.3,103.6L-132.5,99.8L-133.2,98.3L-135.6,98.4L-137.5,95.3L-134.9,93.3L-131.5,95.3L-128.6,93.6L-129.1,92L-133.4,92.1L-136.4,89.4L-134.5,87.6L-131,90.2L-130.2,85.8L-126.1,84.9L-124.5,83L-126.3,80.2L-125.2,78.5L-121.1,78.4L-121.7,81.8L-119.6,81.8L-119.6,77.9L-114.1,74.3L-115.4,69.1L-112.6,65.9L-112.8,64.2L-115.4,60.4L-115.4,56.3L-113.3,55L-113.5,58.1L-111.1,59.2L-108.1,56.1L-108.5,54.1L-112.8,54L-114.1,51.5L-112.6,50.6L-113.1,48.4L-110.9,46.7L-111.3,50.3L-110.3,52.4L-107.2,51.2L-108.5,46.7L-107.4,45.1L-109.2,42.3L-108.7,40.5L-106.4,40.6L-105.5,44.3L-98.8,41.6L-94.9,38.8L-94.9,35.9L-98.6,32.5L-49,32.6L-15.2,32.5L28.5,32.5L31.3,37.8L34.8,40L32.2,62.9L28.1,103.2L26.8,113.2L19.6,182.7L18.5,195.8L14,239.4L12.1,256.7L14.2,303.7L15.5,329.2L16.2,350.8L16.8,364.1L15.9,366L14.4,365.1L12.3,367.5L8.4,365.9L5.6,366.8L4.5,365L0.6,364.6L-3.3,366L-8.3,363L-8.7,364.7L-13.3,362.4L-18,362.6L-24.7,364.2L-30.8,366.7L-37.3,368.7L-36.4,365.5L-38.6,363.7L-41.6,365.3L-39.7,366.3L-39.5,368.7L-44.9,372.1L-46.6,376.9L-48.6,376.3L-51.4,377.3L-54,377.3L-56.8,374.3L-57.6,370.3L-57.6,366.2L-60.9,361.6L-60.9,358.3L-63.1,355.7L-65.4,354.6L-66.3,352.3L-68.5,350.2L-69.3,344.5L-71.1,343.6L-68.9,338.3L-69.8,336.2L-68.3,334.7L-66.3,327.1L-64.8,326L-65,323.3L-63.5,321.9L-65,319.8L-100.7,319.9L-129.7,319.9L-178.7,319.9L-175.8,318.7L-174.3,315.2L-177.8,312.1L-178,310.4L-175.8,307.7L-176.5,305.2L-179.1,303.4L-178.9,301.1L-175,301.5L-171.3,300.3L-170.9,297.7L-173.5,295.4L-173.7,292.7L-175.2,291.7L-173.2,289.3L-172.4,292.4L-170.6,294.1L-168.7,293.7L-168.7,292L-171.5,287.4L-171.7,282.9L-167.4,281.8L-164.8,279.7L-165.7,277.7L-169.6,278.5L-171.5,276.7L-170.4,274.4L-168.3,276.1L-164.4,276.1L-164.2,269.6L-161.8,267.5L-156.8,267.2L-155.9,266.1L-162.2,265.4L-160.7,259.7L-158.1,259L-157.7,261.7L-156.1,262.7L-155.1,261L-156.4,259.7L-151.2,254.9L-151.6,251.9L-150.1,250.4L-146,249.5L-146,246.5L-150.1,244.9L-149,243.3L-146.2,245.7L-145.1,243.5L-142.5,242.2L-140.6,238L-143.8,236.5L-143.4,240.3L-150.3,239.6L-149.9,234.8L-144,233.6L-142.5,231.9L-139.5,233.8L-138.4,231.2L-138.8,228L-136.2,228.5L-132.8,223.6L-133.6,222.5L-134.9,225L-139.9,223.9L-139.9,220.4L-138.2,219.1L-139.9,217L-142.1,218.2L-147,215.2L-146.4,211.7L-145.3,211.6L-141.6,214.5L-139.5,214.1L-140.6,212.5L-145.1,209.4L-142.1,207.5L-140.3,205.3L-141.9,203L-143.2,205.8L-147.5,207.4L-148.8,206.5L-149.4,203.4L-147.5,201L-144,199L-143.6,197.3L-150.3,195.5L-150.1,191.1L-149,188.8L-144.5,185.6L-144,183.2L-146,178.8L-148.3,179L-148.1,183.1L-151.2,184.7L-153.1,183.4L-152.5,180.4Z"},{"id":"47","name":"Tennessee","d":"M-63.9,-42L-61.3,-43.5L-60.7,-48.3L-55.9,-50.8L-56.1,-54.8L-62.2,-59.5L-61.5,-60.9L-55.1,-59.8L-51.8,-60.8L-52,-62.5L-56.6,-65L-56.6,-67.4L-51.4,-67.5L-50.3,-69.9L-52.5,-73.6L-50.9,-77.8L-52.2,-79.2L-49,-79.1L-49.4,-77.1L-46.6,-76.7L-44.9,-79.3L-37.7,-79.9L-19.6,-79.5L7.7,-79.5L37.4,-79.1L38.7,-83.3L36.5,-92.7L49.7,-91.6L49.5,-89.4L74.2,-89.9L94.1,-90L125.7,-90.8L127.2,-89.4L130.7,-90.8L141.3,-90.5L159.2,-89.1L171.4,-88.5L192.2,-88L204.1,-88.9L220.1,-88.3L231.1,-87.3L249.1,-86.5L265.5,-86.2L282.6,-86.1L300.6,-85.6L301.5,-86.9L308.6,-86.7L325.5,-86.7L326.6,-86.4L360.6,-86.3L373.8,-86.5L406.5,-86.4L407.1,-88.1L423.8,-87.8L422,-86L420.1,-82.1L421,-76.9L419.7,-76.2L418.1,-72L420.3,-67.2L416.6,-67.2L414.9,-68.7L412.5,-67.9L408,-64.5L400.8,-51.7L397.8,-49.9L394.5,-49.9L393.7,-53.1L389.6,-53.9L387.6,-51.7L385,-52.1L381.3,-50.7L378.1,-48.5L374.8,-42.5L368.8,-38.5L365.5,-39.8L366.6,-44.3L364.5,-46.9L357.3,-42.4L353,-36.1L349.7,-38.4L347.6,-36.5L348.2,-32.5L342.6,-25.1L337.4,-26.3L332.9,-24.4L331.1,-21.9L327.7,-21.6L326.8,-19.4L323.3,-16.3L321.2,-16.8L320.1,-15.1L315.3,-13.1L312.9,-9.9L295.6,-9.4L292.4,-6.6L288.9,-6L287.2,-3L284.4,-2L280.7,1.9L281.6,4.7L279.6,6.3L280.7,9.9L275.9,13.9L269.9,14.2L269.2,12.5L264.4,15.6L262.5,33L222.9,33L193.4,33.4L185,33.3L171.8,33L137.4,32.7L129.4,32.8L109.2,32.7L74.6,31.9L61,31.9L28.5,31.5L28.5,32.5L-15.2,32.5L-49,32.6L-98.6,32.5L-97.9,29.4L-92.5,30.2L-90.6,23.9L-88.6,22.2L-86,23.5L-83.8,22L-87.1,18.3L-84.5,15.6L-85.8,13.7L-89,13.3L-89.9,10.3L-86.4,9.7L-86.4,6.8L-84.5,3.8L-87.7,1.6L-88.2,4.3L-90.8,3.9L-90.1,1L-85.1,-3.2L-83.4,2.3L-81,-2.4L-83,-5.1L-81.9,-8.8L-79.9,-9.4L-75.2,-5.8L-74.5,-8.3L-76.5,-9L-76.7,-12.4L-71.1,-15L-71.7,-17.5L-74.3,-16L-76.3,-17.1L-77.6,-21.4L-74.3,-24L-72.4,-22.7L-68.7,-24.1L-66.7,-27.4L-64.4,-27.5L-62,-29.6L-66.3,-31.9L-64.4,-35L-59.2,-33.5L-59.2,-36.4L-63.1,-39.6Z"},{"id":"45","name":"South Carolina","d":"M335.7,32.1L355.4,25.8L356.9,27.1L362.9,23.3L369.2,20.4L370.5,20.7L374.8,19L376.4,19.5L379,16.3L380,18.7L385,17.5L425.7,19.3L448.4,20.3L460.3,21.1L460.8,24.5L459.3,27.5L460.3,28.9L466.8,24.2L475.9,36.8L475.1,45.4L513.6,46L529.6,46.4L542.8,46.5L561.9,65.5L568.6,72.8L591.1,95.5L611.2,116.1L608.4,116.6L600.6,119.8L594.8,123.9L587.2,131.5L583.3,136.4L581.8,139.2L578.3,142.8L575.3,148.5L572.5,159.3L573.1,162.7L571.6,165.7L568.6,168.6L563.6,171.2L561.7,177.1L558,176.5L554.3,177.5L551.9,175.1L548.5,177.1L546.3,181L546.9,183L548.7,182.3L548.7,184.4L545.4,185.6L541.5,188.4L539.6,191.6L532.2,195.2L530.1,192.9L527.7,193.3L527.5,195.3L531.1,196.6L530.1,200.3L524.6,203.5L523.1,205.9L521,205.6L515.8,207L512.1,210.6L510.8,209.5L503,215L501.3,213.7L498,215.5L497.6,213.6L494.8,213.7L493.9,216.3L497.1,221.4L495.6,225.9L488.7,229.7L484.6,230.9L484.2,228.4L480,226L477.7,227.3L477.2,229.2L479.8,230.1L482.9,233.7L479.6,237.7L474.2,241.3L472.3,241.3L468.6,245.4L469.7,246.7L467.7,246.5L462.9,242.1L460.6,243.2L456,241.1L454.9,237.3L455.8,235.7L453.4,231.6L455.6,228.9L454.3,224.2L453.4,224.5L450.2,218L451,216L446.1,211L446.1,209.6L440.7,208L438.1,205L439.1,202.5L438.3,199.5L437,199L438.1,196.3L437.2,194.3L437.2,189.1L435.2,188.1L434.8,185.1L432.2,181.2L433.3,177L429.2,174.4L425.7,170.8L423.8,170.8L417.9,167.4L416.2,164.7L416.6,162.1L414.2,162.4L411.4,159.8L412.3,158L406.2,152.9L407.1,150.9L406.2,148.5L407.7,145.8L406.9,144.3L403.6,142.7L399.7,136.9L396.1,134.6L393.5,134.5L390.6,132.1L390.4,129.6L388.5,127.1L387.6,123.3L381.3,117.2L375.1,113.9L371,109.4L369,109.4L366.6,103.1L363.6,100.1L361.9,95.9L359.3,94.4L357.7,90.1L357.7,86.9L355.4,83.7L354.7,80.5L352.1,78.6L351.5,74.6L349.7,70.6L348,69.9L341.9,70.9L337,67.7L332,61.1L328.3,60.7L321.8,55.5L321.2,51.5L322.9,49.8L322.7,47.6L328.3,40.9L335,36.6Z"},{"id":"22","name":"Louisiana","d":"M-12.4,386.2L-9.6,389.9L-8.5,394.5L-9.2,400.5L-11.3,406.8L-12.2,406.6L-10.5,401.2L-9.6,395.2L-9.8,392.5ZM-40.3,385.7L-38,383.5L-31,378.6L-30.6,379.5L-33.4,383.2L-33,384.9L-30.2,386.9L-33.4,389.9L-34.1,387.1L-36.2,387.7L-39.9,387.1ZM-57.4,422.2L-53.8,421.6L-55.7,424.1ZM-102.7,451.7L-101.2,450.1L-98.3,453.9L-100.1,454.8ZM-113.7,452.7L-105.3,454.7L-109.4,455.1ZM-125.2,455.3L-119.8,454.2L-119.3,455.2L-125,456.4ZM-201.6,418.3L-199.4,416.7L-196.8,417L-196.2,415.4L-191.4,415.8L-186.4,419.4L-184.5,419L-183.2,420.7L-186.4,422.9L-186.7,425.3L-189.7,426.4L-202.5,419.5ZM-323.7,176.2L-283.6,176.3L-265,176.3L-231,176.8L-197.7,177.1L-150.3,177.3L-152.5,180.4L-153.1,183.4L-151.2,184.7L-148.1,183.1L-148.3,179L-146,178.8L-144,183.2L-144.5,185.6L-149,188.8L-150.1,191.1L-150.3,195.5L-143.6,197.3L-144,199L-147.5,201L-149.4,203.4L-148.8,206.5L-147.5,207.4L-143.2,205.8L-141.9,203L-140.3,205.3L-142.1,207.5L-145.1,209.4L-140.6,212.5L-139.5,214.1L-141.6,214.5L-145.3,211.6L-146.4,211.7L-147,215.2L-142.1,218.2L-139.9,217L-138.2,219.1L-139.9,220.4L-139.9,223.9L-134.9,225L-133.6,222.5L-132.8,223.6L-136.2,228.5L-138.8,228L-138.4,231.2L-139.5,233.8L-142.5,231.9L-144,233.6L-149.9,234.8L-150.3,239.6L-143.4,240.3L-143.8,236.5L-140.6,238L-142.5,242.2L-145.1,243.5L-146.2,245.7L-149,243.3L-150.1,244.9L-146,246.5L-146,249.5L-150.1,250.4L-151.6,251.9L-151.2,254.9L-156.4,259.7L-155.1,261L-156.1,262.7L-157.7,261.7L-158.1,259L-160.7,259.7L-162.2,265.4L-155.9,266.1L-156.8,267.2L-161.8,267.5L-164.2,269.6L-164.4,276.1L-168.3,276.1L-170.4,274.4L-171.5,276.7L-169.6,278.5L-165.7,277.7L-164.8,279.7L-167.4,281.8L-171.7,282.9L-171.5,287.4L-168.7,292L-168.7,293.7L-170.6,294.1L-172.4,292.4L-173.2,289.3L-175.2,291.7L-173.7,292.7L-173.5,295.4L-170.9,297.7L-171.3,300.3L-175,301.5L-178.9,301.1L-179.1,303.4L-176.5,305.2L-175.8,307.7L-178,310.4L-177.8,312.1L-174.3,315.2L-175.8,318.7L-178.7,319.9L-129.7,319.9L-100.7,319.9L-65,319.8L-63.5,321.9L-65,323.3L-64.8,326L-66.3,327.1L-68.3,334.7L-69.8,336.2L-68.9,338.3L-71.1,343.6L-69.3,344.5L-68.5,350.2L-66.3,352.3L-65.4,354.6L-63.1,355.7L-60.9,358.3L-60.9,361.6L-57.6,366.2L-57.6,370.3L-56.8,374.3L-54,377.3L-51.4,377.3L-55.1,379.4L-56.8,379L-60.5,382.3L-60.9,384.6L-63.5,385.5L-62.8,387.9L-68.9,386.9L-71.3,389.6L-70.2,393.6L-66.3,394.2L-63.5,392.7L-64.4,396.3L-62.6,398.3L-59.4,399.4L-56.6,398.8L-55.3,397L-54.2,391L-54.6,390.2L-49.4,387L-48.8,384.4L-44.9,386.4L-42.1,386L-42.1,387.3L-45.7,389.3L-45.7,391.4L-42.5,392.4L-41.8,396L-38.6,395.2L-36.2,390.3L-32.8,391.8L-33.6,395.1L-36.4,395.1L-39,397.7L-34.3,397.6L-34.9,399.3L-41.6,400.6L-38.8,404.6L-36.4,403.3L-38,406.8L-39.9,405.2L-42.9,404.6L-45.5,407.9L-45.7,413.8L-47.7,414.1L-49,408.9L-51.4,408.9L-51.8,412.8L-49,416.3L-51.8,414.3L-54.8,414L-56.6,415L-59.8,414.7L-55.9,417L-55.9,418.9L-60.9,416L-60.9,417.5L-58.3,419.4L-60.9,420.2L-60.7,422.2L-58.3,424.4L-54,425L-54.2,426.3L-51.6,427.8L-51.8,429.8L-50.3,432.5L-48.3,430.7L-47.3,432L-42.5,432.1L-39,434.1L-38.4,432.3L-34.1,437.7L-31.7,435.1L-26.5,441.7L-26.5,445.2L-25.2,446L-21.3,444.3L-19.8,446.8L-25,447.7L-25.4,449.6L-21.9,449.8L-23.7,452.9L-26,451.5L-28.6,457.1L-28.2,459.7L-32.8,457.6L-33.2,454.4L-34.9,453.4L-41.6,461.6L-44.9,464L-43.4,460L-41.4,458.3L-40.3,455.5L-38.4,454.2L-38.4,451L-36.4,449.7L-36.7,446.6L-38.8,445.2L-39.7,448.9L-43.1,450.6L-45.7,448.9L-48.8,444.3L-56.1,441.8L-58.3,439.1L-70.4,437.1L-73,438L-83.4,446.5L-93.4,453.3L-94.9,452.7L-94,450.3L-96.6,449.3L-97,446.9L-95.7,446.7L-98.3,440.8L-100.7,439.2L-102.7,439.2L-102.5,440.9L-104.2,443L-103.8,438.5L-105.9,435.2L-108.7,439L-111.8,438.2L-113.3,439.5L-114.8,437.6L-116.1,439.2L-113.9,443L-116.5,442.7L-118,444.3L-118.9,447.5L-120.6,447.1L-121.7,450.5L-123.5,449.8L-127.6,451.7L-128.9,456.3L-132.3,455.3L-131.2,454.1L-134.1,450.1L-138,446.7L-140.3,447.5L-146,446.2L-148.1,444.3L-153.5,443.6L-157,442.1L-160.5,438.5L-157.9,437.7L-156.4,434.2L-154.6,434.9L-152,438L-150.5,436.7L-150.7,440.8L-147.5,441.8L-148.3,435.6L-153.3,431.8L-153.3,429.3L-155.7,428.9L-157.7,431.3L-160.5,432.1L-160,429.7L-162.2,430.1L-161.6,427.8L-159.6,426.1L-161.8,423.7L-168,426.7L-170.2,421.9L-172.4,422.4L-173.7,415.4L-179.3,415.3L-178,413.3L-177.8,408.3L-184.7,407.3L-187.5,407.9L-191.9,410.2L-193.4,406.8L-191.6,404.3L-189.9,404.5L-190.3,401.8L-193.8,401.3L-196.8,402.6L-198.8,401.4L-199.2,403.8L-204.4,405.9L-207.4,408L-208.7,406.1L-212.6,407L-212.6,408.9L-210.7,410.7L-206.8,411.2L-208.7,413L-207,416.7L-202.7,415.5L-201.6,416.6L-204.4,417.4L-203.1,418.6L-210,418.9L-215.7,421.9L-220,422.4L-237.7,418.6L-245.3,416.1L-257.7,410.1L-262.6,408.2L-271.5,405.8L-278.7,405.5L-281.7,406.4L-289.5,405.9L-302,407.4L-305.7,408.2L-311.3,411.4L-315,405.8L-317,404L-316.5,402.5L-312.9,399.8L-310,395.4L-308.5,390.7L-305.5,388.4L-303.1,385.3L-305.1,384.2L-302.5,380L-304.4,375.3L-303.3,372.9L-303.6,369.7L-307,366.6L-305.7,362.2L-302.9,359.1L-304,353.6L-305.5,352.2L-304.9,349.8L-301.8,348L-301.4,343.9L-298.8,342.4L-298.1,338L-296.2,334.2L-294.2,332.2L-295.1,328.4L-294.5,326.1L-292.5,324.8L-295.1,321.4L-294.9,319.5L-292.1,318.2L-292.5,314.9L-294.2,313L-292.9,306.9L-297.1,307.6L-298.4,300.7L-299.7,300.9L-302.3,298L-301,294.8L-301.6,291.8L-303.3,290.9L-303.1,289L-306.2,286.8L-304.9,285.2L-305.5,283L-308.3,282.7L-310.3,280.7L-311.6,277.6L-310,275.9L-310.7,273.2L-309.2,270.6L-310.9,267.2L-310.5,265.1L-313.7,261.8L-315.7,256.7L-319.6,254.8L-322,250.4L-323.7,249.7Z"}],"pts":{"lew":[248.6,82.2],"wes":[450.5,542.9],"fox":[239.7,127.8],"ser":[237.9,145.2],"jek":[437.5,315.7],"bar":[222.8,84.2],"pur":[136.6,160.6],"mon":[470.7,235.6],"tlh":[265,359.2],"jax":[423,366.8],"atl":[258.4,123.5],"sav":[457.4,243.4],"bhm":[113,140.1],"orl":[439.9,490.8],"ATL":[256,131.4],"JAX":[421.2,355.7],"MCO":[444.1,498.4],"TPA":[370.6,529.2],"SAV":[450.8,239.9],"CHS":[520.7,184.8],"BHM":[116.1,137.2],"CHA":[209.5,29.2],"TLH":[260.8,362],"BQK":[434.5,301.6],"HHH":[480.9,233.5],"MIA":[505.8,676.8],"FLL":[513.9,658.3]},"labels":[{"t":"FLORIDA","x":433,"y":466},{"t":"GEORGIA","x":318,"y":221},{"t":"MISS.","x":77,"y":113},{"t":"N. CAROLINA","x":493,"y":21},{"t":"SOUTH CAROLINA","x":469,"y":127},{"t":"TENNESSEE","x":185,"y":21},{"t":"ALABAMA","x":107,"y":235}]};
+
+/* ---------- venue data (from the shortlist) ---------- */
+const V=[
+{id:'lewallen',k:'lew',n:'Lewallen Farms',loc:'Waleska, GA',url:'https://weddingsatlewallenfarms.com/',tlh:5.25,jax:6.25,
+ budget:'$20k–$35k',bnote:'+ lodging',guests:'200',sleeps:'32',air:'Not listed',airS:'venue doesn’t list one',
+ tags:['Barn & line dancing','Fire pits','Skeet shooting','Full-property buyout'],f:['private'],
+ airport:'Not listed by the venue (North Georgia foothills, north of metro Atlanta).',
+ lodging:'Sleeps up to 32 overnight: a 3-bedroom farmhouse (sleeps 8), a honeymoon suite (2), and the barn (a 2-bedroom apartment plus 7 side rooms with full, twin and bunk beds).',
+ buyout:'Full-property exclusivity, one event per day. Up to 200 guests, with an indoor climate-controlled reception space as rain backup.',
+ food:'About $20k–$35k plus lodging. Outside vendors are allowed on venue-only rentals; all-inclusive packages use their vendors.',
+ fun:'True barn and line-dancing feel, with fire pits and optional skeet shooting.',
+ catch:'Most guests will need nearby hotels, and music must stop at 11 PM (guests out by midnight).'},
+{id:'westgate',k:'wes',n:'Westgate River Ranch',loc:'River Ranch, FL',url:'https://westgateresorts.com/hotels/florida/river-ranch/westgate-river-ranch-resort/rustic-wedding-central-florida/',tlh:4.5,jax:3,
+ budget:'$25k–$50k',bnote:'rough estimate',guests:'300+',sleeps:'150+ units',air:'MCO ~1.5h',airS:'or TPA ~1h40',
+ tags:['Saturday night rodeo','Glamping','Horseback & airboats','Trap shooting'],f:['dance'],
+ airport:'Orlando (MCO, about 1.5 hours) or Tampa (TPA, about 1 hour 40 min).',
+ lodging:'150+ units mixing lodge suites, cabins and glamping: Conestoga wagons, teepees and luxury tents.',
+ buyout:'A room block at a public 1,700-acre resort (20-guest minimum), not a private buyout. 250 indoors (Grand Hall rain backup) or 300+ outdoors.',
+ food:'About $25k–$50k, a low-confidence estimate since pricing isn’t published. In-house catering from BBQ to plated dinners.',
+ fun:'Unbeatable western, rodeo and line-dancing energy: a Saturday night rodeo, horseback riding, airboats and trap shooting.',
+ catch:'You share the property with regular resort guests.'},
+{id:'foxhall',k:'fox',n:'Foxhall Resort',loc:'Douglasville, GA',url:'https://foxhallresortweddings.com/',tlh:4.5,jax:5.5,
+ budget:'$35k–$60k',bnote:'',guests:'250',sleeps:'92 bedrooms',air:'ATL ~30 min',airS:'Atlanta',
+ tags:['Dance floor in The Stables','16 fishing lakes','Pet-friendly','ATVs & sporting clays'],f:['fly','dance'],
+ airport:'Atlanta (ATL), about 30 minutes.',
+ lodging:'92 bedrooms across 46–47 units: lodges sleeping up to 18, 4-bedroom cottages (sleep 8), 2–3 bedroom lakeside villas, lakeside rooms and a River Lodge.',
+ buyout:'Room block (2-night stay recommended). Up to 225 in The Stables, with a hardwood dance floor and built-in bar, or 250 seated at Legacy Lookout. Both have indoor rain backup.',
+ food:'About $35k–$60k. In-house catering and bar, no outside alcohol. Outside catering at Legacy Lookout may be possible for a fee — confirm directly.',
+ fun:'Very easy for flying guests. Pools, kayaks, pickleball, 16 fishing lakes, ATVs and sporting clays.',
+ catch:'It’s a room block, not a private buyout, and the bar must be in-house.'},
+{id:'serenbe',k:'ser',n:'The Inn at Serenbe',loc:'Chattahoochee Hills, GA',url:'https://serenbeinn.com/weddings',tlh:4.25,jax:5.5,
+ budget:'$35k–$65k',bnote:'',guests:'Ask',sleeps:'174',air:'ATL ~25 min',airS:'Atlanta — the closest',
+ tags:['Walkable farm village','Guests in real homes','Oak Ballroom','Refined & quiet'],f:['fly'],
+ airport:'Atlanta (ATL), about 25 minutes.',
+ lodging:'23 village homes plus 27 inn rooms — sleeps up to 174 at double occupancy.',
+ buyout:'Room block. Max guest count isn’t published (confirm directly). The Oak Ballroom and indoor rooms cover rain backup.',
+ food:'About $35k–$65k. In-house events and design team; outside catering policy not stated.',
+ fun:'Closest to ATL, with a high share of guests staying in real homes in a walkable farm village.',
+ catch:'The overall vibe is quieter and more refined than honky-tonk.'},
+{id:'jekyll',k:'jek',n:'Jekyll Island Club Resort',loc:'Jekyll Island, GA',url:'https://jekyllclub.com/weddings',tlh:3.5,jax:1.25,
+ budget:'$50k–$100k',bnote:'',guests:'320',sleeps:'200+ rooms',air:'BQK ~30 min',airS:'or JAX ~1–1.5h',
+ tags:['Beach shuttles','Gilded Age cottages','Nightly s’mores','Croquet & biking'],f:['drive'],
+ airport:'Brunswick Golden Isles (BQK, about 30 min) or Jacksonville (JAX, about 1–1.5 hours).',
+ lodging:'159 rooms in the historic Clubhouse and Annex, 41 suites at the Ocean Club, and 3 Gilded Age cottages (Crane, Cherokee, Sans Souci) available for exclusive use.',
+ buyout:'Room block plus exclusive cottage buyouts. Up to 300–320 guests. Crane Cottage Living Room (320) and several ballrooms give strong indoor rain backup.',
+ food:'About $50k–$100k. In-house catering and bar required.',
+ fun:'The easiest drive from North Florida, with beach shuttles, nightly s’mores, croquet and biking.',
+ catch:'Watch the 15% surcharge on resort-booked tents, the $45/day resort fee and the $10 island toll. More classic coastal than rustic.'},
+{id:'barnsley',k:'bar',n:'Barnsley Resort',loc:'Adairsville, GA',url:'https://barnsleyresort.com/weddings',tlh:5.25,jax:6,
+ budget:'$60k–$110k',bnote:'',guests:'415',sleeps:'142 rooms',air:'CHA ~1h',airS:'or ATL ~1h20–1h30',
+ tags:['Cottage village','Timber pavilion','Sporting clays & golf','Bourbon bar & spa'],f:[],
+ airport:'Chattanooga (CHA, about 1 hour) or Atlanta (ATL, about 1h20–1h30).',
+ lodging:'142 rooms across a 55-room Inn and a walkable cottage village of 1–4 bedroom Arbor Cottages and 2–7 bedroom Estate Cottages (sleep 6–14).',
+ buyout:'Room block (15-room, 2-night minimum). Up to 415 guests in the covered open-air timber pavilion, with Georgian Hall and 16,000+ sq ft indoors for rain backup.',
+ food:'About $60k–$110k. In-house packages at $185–$245 per person, plus a 25% service charge and 7% tax; bar extra.',
+ fun:'The closest match to the Jekyll “cottage village + hotel” idea, with Southern charm, sporting clays, golf, a spa and a bourbon bar.',
+ catch:'Guests booking rooms must be 21+ to check in.'},
+{id:'pursell',k:'pur',n:'Pursell Farms',loc:'Sylacauga, AL',url:'https://pursellfarms.com/weddings',tlh:5,jax:6.5,
+ budget:'$75k–$150k+',bnote:'event only',guests:'300',sleeps:'~81 bedrooms',air:'BHM ~1h+',airS:'Birmingham — no rideshare',
+ tags:['Private estate','Golf & UTV rides','Lakes & spa','Whole property is yours'],f:['private'],
+ airport:'Birmingham (BHM, 1+ hour). There’s no rideshare in the area, so flying guests need rental cars or pre-arranged shuttles.',
+ lodging:'About 81 bedrooms: a 40-suite Inn, 7 four-suite cottages/cabins (sleep 16 each, with golf carts), the 8-bedroom Parker Lodge, and two historic farmhouses (3-BR and 2-BR).',
+ buyout:'The whole property focuses on your wedding (75-guest minimum). 250–300 seated, 500 standing. Hamilton Place indoor hall (3,500 sq ft) covers rain backup.',
+ food:'$75k–$150k+ for the event, plus about $70k+ if the hosts cover all ~81 bedrooms for 2 nights. In-house catering only.',
+ fun:'A true private-estate feel with golf, UTV rides, lakes and a spa.',
+ catch:'No rideshare, and a slightly longer drive from the Jacksonville side.'},
+{id:'palmetto',k:'mon',n:'Montage Palmetto Bluff',loc:'Bluffton, SC',url:'https://montage.com/palmettobluff/weddings',tlh:5,jax:2.5,
+ budget:'$175k–$250k+',bnote:'peak Saturday',guests:'450',sleeps:'200 units',air:'SAV ~35 min',airS:'or HHH ~35 min',
+ tags:['Riverfront pavilion','Permanent band stage','Shooting club & axe throwing','Boating & heated pools'],f:['drive'],
+ airport:'Savannah (SAV, about 35 min), Hilton Head (HHH, about 35 min) or Charleston (CHS, about 90 min). Rideshare is unreliable — plan group transport.',
+ lodging:'200 units across 152 inn rooms and suites, 48 cottages, and 2–5 bedroom village homes (sleep 4–12).',
+ buyout:'Room block (15–65+ rooms for 2+ nights, depending on season). Up to 500 on the Village Green or in the Wilson Ballroom, which (with the Oak Ballroom) also covers rain backup.',
+ food:'About $175k–$250k+ on a peak Saturday, or about $40k–$100k off-season or on a Sunday. In-house catering and an approved planner required.',
+ fun:'A luxury Lowcountry compound: Moreland Landing’s riverfront pavilion with a permanent band stage, a shooting club, axe throwing, boating and heated pools.',
+ catch:'The priciest by far on a peak Saturday — off-season or a Sunday cuts it dramatically.'}
+];
+
+/* ---------- researched details (venue sites + wedding listings, Dec 2026) ---------- */
+const E={
+lewallen:{ap:[],rating:'4.9 on Google (131 reviews)',
+ setting:'A 380-acre working farm with lakes, forest and mountain views. Reviewers mention horses, donkeys, chickens, ducks and pigs on site for photos.',
+ spaces:[['Indoor reception space',200,'climate-controlled rain backup'],['Outdoor ceremony sites',200,'lake and mountain views']],
+ price:['All-inclusive packages start at $16,491 for 100 guests (WeddingWire listing).','Off-peak months: January, February, March, June, July and December.','Venue-only rentals allow outside vendors.'],
+ weekend:'Rent the whole barn for the wedding party for the weekend — past couples say it made for a great stay with close friends.',
+ src:[['Venue site','https://weddingsatlewallenfarms.com/'],['WeddingWire listing','https://www.weddingwire.com/biz/lewallen-farms-waleska/6da7c450f7e5af5b.html']]},
+westgate:{ap:['MCO','TPA'],
+ setting:'A 1,700-acre working ranch on the Kissimmee River with a historic chapel, rustic barn, riverfront views and open pastures under old oaks.',
+ spaces:[['East Corral & pastures',300,'outdoor, 300+'],['Grand Hall',250,'largest indoor space, banquet-style'],['Historic chapel',null,'size not published'],['Rustic barn',null,'size not published']],
+ price:['No wedding prices are published — call Group Sales at 855-591-8124 for a quote.','Catering: BBQ and brisket from Smokehouse on the River, or plated dinners from River Ranch Cattle Company, with ranch-themed menus.'],
+ weekend:'Rehearsal dinner at River Ranch Cattle Company. Arrive at the ceremony by horse-drawn carriage, classic tractor or swamp buggy. Guests walk back to their cabins or glamping tents after the party.',
+ src:[['Venue wedding page','https://westgateresorts.com/hotels/florida/river-ranch/westgate-river-ranch-resort/rustic-wedding-central-florida/']]},
+foxhall:{ap:['ATL'],
+ setting:'A 1,100-acre former equestrian estate on a bend of the Chattahoochee River, at 8000 Capps Ferry Rd, Douglasville.',
+ spaces:[['Legacy Lookout',250,'hilltop lodge, 4,600 sq ft ballroom, 30-ft beamed ceilings, river-valley views'],['The Stables',225,'on Saddle Lake, once an Olympic equestrian training ground; 20-ft vaulted ceilings, wraparound veranda'],['The Paddock & Polo Pavilion',null,'covered outdoor pavilion with event lawns']],
+ price:['All-inclusive packages start around $5,495 on off-peak dates and $9,995 on peak dates (Zola listing).','Tables, chairs, bridal suite, setup, cleanup and parking are included in the site fee.','Outside catering is allowed at Legacy Lookout for an added fee.'],
+ weekend:'Groomsmen outings are easy: ATV rides, sporting clays and fishing are all on property.',
+ src:[['Venue site','https://foxhallresortweddings.com/'],['Zola listing','https://zola.com/wedding-vendors/wedding-venues/foxhall-resort']]},
+serenbe:{ap:['ATL'],
+ setting:'A farm village 25 minutes south of Atlanta’s airport, with restaurants, a spa, shops and galleries a short walk from the Inn.',
+ spaces:[['The Meadow & Croquet Lawn',350,'largest outdoor settings'],['Oak Ballroom',100,'indoor, about 100 seated'],['Lake Pavilion',null,'size not published'],['Open Air Function Room',null,'size not published'],['Guest House Lawn',null,'size not published']],
+ price:['Facility fee (older published figures): $4,500 Friday/Saturday or $2,500 Sunday for up to 350 guests.','An average Saturday wedding for 125 guests was estimated at about $30,000.','A Saturday wedding requires a two-night guest minimum at the Inn; using The Meadow or Croquet Lawn requires booking all Inn rooms.'],
+ weekend:'Rehearsal dinners and bridal luncheons are offered in smaller rooms, like the Hawthorne Room (about 35 seated).',
+ src:[['Venue wedding page','https://serenbeinn.com/weddings'],['Pricing reference','https://www.womangettingmarried.com/wedding-venue-inn-at-serenbe/']]},
+jekyll:{ap:['BQK','JAX'],rating:'4.7 on The Knot · 4.6 on WeddingWire',
+ setting:'A Gilded Age island resort with riverfront lawns under ancient oaks plus a separate oceanfront property, linked by a free shuttle every 30 minutes.',
+ spaces:[['Crane Cottage Living Room',320,'indoor; garden, fountains and terrace for cocktail hour'],['Riverfront Lawn',250,'under the oldest oaks, sunset views'],['The Sand Bar',100,'oceanfront'],['Cherokee Cottage',60,'private indoor/outdoor'],['Crane Cottage Library',40,'intimate']],
+ price:['Packages are published on the resort site; dollar amounts aren’t on the main wedding page.','Catering is in-house only.'],
+ weekend:'Book Crane, Cherokee or Sans Souci cottage for the wedding party so getting ready, the ceremony and the reception all happen in one place. Sand ceremonies and rooftop receptions are available at the Ocean Club.',
+ src:[['Venue wedding page','https://jekyllclub.com/weddings']]},
+barnsley:{ap:['CHA','ATL'],
+ setting:'An English-style cottage village in the North Georgia foothills, built around the dramatic ruins of an 1840s Italianate manor house.',
+ spaces:[['Covered pavilion',415,'open-air timber pavilion'],['Manor House Ruins',null,'the signature ceremony backdrop'],['Georgian Hall',null,'indoor rain backup']],
+ price:['The Julia — $185 per person: three hors d’oeuvres and a dinner buffet.','The Godfrey — $205 per person: three hors d’oeuvres and a two-course plated dinner.','The Barnsley — $245 per person: prosecco, four hors d’oeuvres and a plated duet entrée.','Add a 25% service charge and 7% tax. Packages assume at least 100 adults, and require 15 rooms for 2 nights.'],
+ weekend:'“Bury the Bourbon”: couples bury a bottle on the grounds about a month ahead (said to keep rain away), dig it up at the rehearsal dinner and share a toast.',
+ src:[['Venue wedding page','https://barnsleyresort.com/weddings'],['Packages page','https://www.barnsleyresort.com/gather/weddings/packages/']]},
+pursell:{ap:['BHM'],
+ setting:'A private sporting estate built around Hamilton Place, an 1852 home on 26 acres, with gardens and lawns sloping down to a lake.',
+ spaces:[['Hamilton Place ballroom',250,'3,500 sq ft, 20-ft vaulted ceilings, 500 standing'],['Gardens & lake lawns',null,'outdoor ceremony settings']],
+ price:['Weddings start at $75,000; the final price depends on guest count, date and add-ons.','Resort fees: $65 per room per night at the Inn and farmhouses; $260 a night for cabins and cottages; $520 a night for Parker Lodge.','Custom proposal covers the full weekend.'],
+ weekend:'Hamilton House has two antique suites (sleep up to 6) with dressing and hair-and-makeup space for the wedding party. A late 3 PM Sunday checkout is available.',
+ src:[['Venue wedding page','https://pursellfarms.com/weddings']]},
+palmetto:{ap:['SAV','HHH','CHS'],
+ setting:'A 20,000-acre Lowcountry preserve on the May River, with chapels, river lawns, 20 miles of trails and a village of cottages and homes.',
+ spaces:[['Village Green',500,'outdoor, tent-friendly, beside the Wilson Mansion ruins'],['Wilson Ballroom',500,'can split into four rooms'],['Sunrise Lawn',400,'two firepits'],['Moreland Landing',350,'riverfront, oyster roast, stone fireplace'],['Moreland Green',300,'permanent band stage'],['Somerset Chapel',185,'ceremony'],['Oak Ballroom',175,'wraparound veranda'],['May River Chapel',120,'overlooks the marsh']],
+ price:['No prices published — the Request for Proposal or the events team at (843) 706-6531 gives quotes.','In-house catering and an approved planner are required.'],
+ weekend:'Sample weekend from the resort: Friday oyster-roast welcome at Moreland Landing and s’mores; Saturday golf, pool cabanas, spa and a boat eco-tour; Sunday farewell brunch at River House with a Lowcountry boil and a Bloody Mary bar.',
+ src:[['Venue wedding page','https://montage.com/palmettobluff/weddings']]}
+};
+V.forEach(v=>Object.assign(v,E[v.id]));
+/* South Florida: drive = road miles at ~65 mph; flight = estimated time in the air */
+const SF={lewallen:[11,10.5,'Fly to ATL (about 1h 50m in the air), then about a 1-hour drive (57 miles).'],
+westgate:[3,2.5,'Just drive — about 3 hours from Miami (192 miles) or 2.5 hours from Fort Lauderdale (166 miles).'],
+foxhall:[10.5,10,'Fly to ATL (about 1h 50m in the air), then about 30 minutes to the resort.'],
+serenbe:[10.5,10,'Fly to ATL (about 1h 50m in the air), then about 25 minutes to the Inn.'],
+jekyll:[6.5,6,'Drive (about 6–6.5 hours), or fly to JAX (about 1h 10m in the air) and drive about 1h 15m (64 miles).'],
+barnsley:[11,11,'Fly to ATL (about 1h 50m in the air), then about 1h 20m–1h 30m to the resort.'],
+pursell:[11,10.5,'Fly to BHM (about 2 hours in the air), then about an hour’s drive (45 miles) — no rideshare, so rent a car.'],
+palmetto:[8,7.5,'Fly to SAV (about 1h 25m in the air), then about 35 minutes to the resort.']};
+V.forEach(v=>{const [m,f,how]=SF[v.id];v.mia=m;v.fll=f;v.sfl=how});
+Object.assign(V.find(v=>v.id==='serenbe'),{guests:'~350'});
+Object.assign(V.find(v=>v.id==='palmetto'),{guests:'500'});
+Object.assign(V.find(v=>v.id==='lewallen'),{budget:'From $16.5k',bnote:'all-inclusive, 100 guests'});
+
+const AP={ATL:['Atlanta',1,12,4,'start'],JAX:['Jacksonville',1,12,4,'start'],MCO:['Orlando',1,12,4,'start'],TPA:['Tampa',1,-12,4,'end'],SAV:['Savannah',1,-12,12,'end'],CHS:['Charleston',1,-12,-10,'end'],BHM:['Birmingham',1,0,-14,'middle'],CHA:['Chattanooga',0,12,4,'start'],TLH:['Tallahassee',0,12,4,'start'],BQK:['Brunswick',0,-12,4,'end'],HHH:['Hilton Head',0,12,-8,'start'],FLL:['Fort Lauderdale',1,-12,4,'end'],MIA:['Miami',1,-12,8,'end']};
+
+/* ---------- illustrated scenes ---------- */
+let uid=0;
+const sky=(a,b,id)=>`<defs><linearGradient id="${id}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="800" height="450" fill="url(#${id})"/>`;
+const tree=(x,y,s,c)=>`<rect x="${x-3*s}" y="${y-10*s}" width="${6*s}" height="${12*s}" fill="#5b3a24"/><circle cx="${x}" cy="${y-22*s}" r="${16*s}" fill="${c}"/><circle cx="${x-10*s}" cy="${y-14*s}" r="${11*s}" fill="${c}"/><circle cx="${x+10*s}" cy="${y-14*s}" r="${11*s}" fill="${c}"/>`;
+const pine=(x,y,s,c)=>`<polygon points="${x},${y-60*s} ${x-20*s},${y} ${x+20*s},${y}" fill="${c}"/><rect x="${x-3*s}" y="${y}" width="${6*s}" height="${8*s}" fill="#4a2f1d"/>`;
+const palm=(x,y,s)=>`<path d="M${x} ${y} q${-6*s} ${-50*s} ${4*s} ${-95*s}" stroke="#7a5532" stroke-width="${6*s}" fill="none"/>`+[[-40,-5],[40,0],[-30,25],[32,24],[0,-30]].map(([dx,dy])=>`<path d="M${x+4*s} ${y-95*s} q${dx*.5*s} ${(dy-25)*s} ${dx*s} ${(dy+10)*s}" stroke="#2f7a3a" stroke-width="${7*s}" fill="none" stroke-linecap="round"/>`).join('');
+const oak=(x,y,s,moss)=>`<path d="M${x-6*s} ${y} q${4*s} ${-40*s} ${-30*s} ${-60*s} M${x+4*s} ${y} q${2*s} ${-50*s} ${40*s} ${-62*s}" stroke="#4a3a2a" stroke-width="${10*s}" fill="none" stroke-linecap="round"/><ellipse cx="${x}" cy="${y-80*s}" rx="${90*s}" ry="${34*s}" fill="#3d5a32"/><ellipse cx="${x-50*s}" cy="${y-66*s}" rx="${45*s}" ry="${22*s}" fill="#4a6a3a"/><ellipse cx="${x+55*s}" cy="${y-68*s}" rx="${45*s}" ry="${22*s}" fill="#36502c"/>`+(moss?[-70,-40,-10,25,55,80].map(d=>`<path d="M${x+d*s} ${y-55*s} q${3*s} ${15*s} 0 ${32*s}" stroke="#a7b39a" stroke-width="${4*s}" fill="none" opacity=".85"/>`).join(''):'');
+const lights=(x1,y1,x2,y2,n)=>{let s=`<path d="M${x1} ${y1} Q${(x1+x2)/2} ${Math.max(y1,y2)+30} ${x2} ${y2}" stroke="#3a3a3a" stroke-width="1.5" fill="none"/>`;for(let i=1;i<n;i++){const t=i/n,x=(1-t)**2*x1+2*(1-t)*t*(x1+x2)/2+t*t*x2,y=(1-t)**2*y1+2*(1-t)*t*(Math.max(y1,y2)+30)+t*t*y2;s+=`<circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="4" fill="#ffe08a"/><circle cx="${x.toFixed(1)}" cy="${(y+5).toFixed(1)}" r="9" fill="#ffe08a" opacity=".25"/>`}return s};
+
+const S={
+lew:i=>sky('#f6a25e','#fbd9a4',i)+`<circle cx="640" cy="230" r="46" fill="#ffe3a6"/>
+<path d="M0 260 Q200 190 420 240 T800 220 V450 H0Z" fill="#8aa35c"/><path d="M0 310 Q260 260 520 300 T800 290 V450 H0Z" fill="#6f8f45"/>
+${pine(80,290,1,'#3f5e34')}${pine(120,300,.8,'#4b6b3c')}${pine(720,280,1.1,'#3f5e34')}
+<polygon points="250,200 330,140 470,140 550,200" fill="#7a2620"/><rect x="250" y="200" width="300" height="150" fill="#b23a2e"/>
+<polygon points="330,140 400,100 470,140" fill="#8c2c24"/><rect x="360" y="230" width="80" height="120" fill="#7a2620"/><path d="M360 230 L440 350 M440 230 L360 350" stroke="#f3e7d6" stroke-width="6"/><rect x="360" y="230" width="80" height="120" fill="none" stroke="#f3e7d6" stroke-width="6"/>
+<rect x="385" y="160" width="30" height="30" fill="#f3e7d6"/><rect x="280" y="240" width="40" height="40" fill="#ffd98a" stroke="#f3e7d6" stroke-width="4"/><rect x="480" y="240" width="40" height="40" fill="#ffd98a" stroke="#f3e7d6" stroke-width="4"/>
+${lights(550,210,760,200,7)}
+<path d="M0 380 H800" stroke="#e8d7b8" stroke-width="5"/>${[40,140,240,560,660,760].map(x=>`<rect x="${x}" y="360" width="8" height="40" fill="#e8d7b8"/>`).join('')}
+<ellipse cx="640" cy="410" rx="50" ry="12" fill="#5a4a3a"/><path d="M620 405 Q630 360 640 380 Q648 345 660 405Z" fill="#ff8a2a"/><path d="M632 405 Q640 380 650 405Z" fill="#ffd34d"/>`,
+wes:i=>sky('#ffb347','#ffe6a8',i)+`<circle cx="160" cy="130" r="55" fill="#fff2c4"/>
+<rect y="270" width="800" height="180" fill="#c9b36a"/><rect y="320" width="800" height="130" fill="#b29a52"/>
+${palm(700,300,1.1)}${palm(80,290,.8)}
+${[[260,300,1],[340,310,.8]].map(([x,y,s])=>`<polygon points="${x},${y-110*s} ${x-55*s},${y} ${x+55*s},${y}" fill="#f2e3c4"/><polygon points="${x},${y-110*s} ${x-12*s},${y} ${x+12*s},${y}" fill="#5a3a22"/><path d="M${x-10*s} ${y-120*s} L${x} ${y-105*s} L${x+10*s} ${y-122*s}" stroke="#5a3a22" stroke-width="3" fill="none"/><path d="M${x-45*s} ${y-25*s} H${x+45*s}" stroke="#c0522e" stroke-width="5"/>`).join('')}
+<path d="M450 300 Q520 210 600 300Z" fill="#fbf4e4" stroke="#8a6a4a" stroke-width="3"/><path d="M475 300 Q500 240 525 300 M525 300 Q550 240 575 300" stroke="#e0d2b4" stroke-width="3" fill="none"/><rect x="440" y="298" width="170" height="14" fill="#7a5032"/><circle cx="470" cy="325" r="20" fill="none" stroke="#4a3020" stroke-width="6"/><circle cx="585" cy="325" r="20" fill="none" stroke="#4a3020" stroke-width="6"/>
+<path d="M0 395 H800 M0 420 H800" stroke="#7a5032" stroke-width="6"/>${[30,130,230,330,430,530,630,730].map(x=>`<rect x="${x}" y="380" width="10" height="70" fill="#6a4228"/>`).join('')}`,
+fox:i=>sky('#8cc7e8','#d9eff7',i)+`<path d="M0 210 Q150 150 330 200 T800 180 V300 H0Z" fill="#5c8a4a"/>
+${pine(60,240,1.2,'#2f5a32')}${pine(110,250,1,'#3a6a3c')}${pine(700,230,1.3,'#2f5a32')}${pine(750,240,1,'#3a6a3c')}${tree(640,250,1.3,'#4a7a3e')}
+<rect x="250" y="160" width="260" height="110" fill="#8a6440"/><polygon points="230,165 380,90 530,165" fill="#4a3a30"/><rect x="460" y="100" width="30" height="80" fill="#8a8580"/>
+${[275,325,395,445].map(x=>`<rect x="${x}" y="190" width="34" height="40" fill="#ffd98a"/>`).join('')}<rect x="360" y="210" width="40" height="60" fill="#5a3a22"/>
+<rect y="268" width="800" height="182" fill="#3d7fa8"/><path d="M0 268 H800" stroke="#5c8a4a" stroke-width="6"/>
+<rect x="250" y="270" width="260" height="70" fill="#8a6440" opacity=".3"/>${[300,330,360,390,420].map(y=>`<path d="M${80+y%3*40} ${y} h${200+y%5*30}" stroke="#a9d4ea" stroke-width="3" opacity=".6"/>`).join('')}
+<rect x="540" y="290" width="200" height="10" fill="#c8a272"/>${[550,600,650,700,730].map(x=>`<rect x="${x}" y="300" width="6" height="30" fill="#8a6440"/>`).join('')}
+<path d="M560 360 Q620 375 690 360 Q620 350 560 360Z" fill="#ff6a3d"/><circle cx="625" cy="352" r="7" fill="#2b2b2b"/>`,
+ser:i=>sky('#a9d6ee','#eef8fb',i)+`<path d="M0 240 Q220 190 440 230 T800 210 V450 H0Z" fill="#9cbf6a"/><path d="M0 330 Q300 300 800 340 V450 H0Z" fill="#87ad55"/>
+${tree(50,250,1.2,'#5d8a45')}${tree(760,240,1.3,'#5d8a45')}
+${[[150,'#f4efe6'],[290,'#e7d9c4'],[430,'#f4efe6'],[570,'#dcd3c4']].map(([x,c])=>`<rect x="${x}" y="200" width="110" height="80" fill="${c}"/><polygon points="${x-8},205 ${x+55},160 ${x+118},205" fill="#5a6470"/><rect x="${x}" y="245" width="110" height="6" fill="#8a7a6a"/>${[x+10,x+45,x+80].map(w=>`<rect x="${w}" y="215" width="20" height="22" fill="#cfe4ef" stroke="#8a7a6a" stroke-width="2"/>`).join('')}<rect x="${x+45}" y="255" width="20" height="25" fill="#6a5040"/>`).join('')}
+${lights(150,200,690,200,12)}
+<path d="M360 450 Q380 360 400 290" stroke="#e8dcc0" stroke-width="40" fill="none"/>
+${Array.from({length:40},(_,k)=>`<circle cx="${(k*97)%800}" cy="${340+(k*53)%100}" r="5" fill="${['#ffd34d','#ff8fb1','#fff','#c58cff'][k%4]}"/>`).join('')}`,
+jek:i=>sky('#7cc4e4','#e4f4fa',i)+`<rect y="250" width="800" height="70" fill="#2f8fb8"/><path d="M0 255 Q100 245 200 255 T400 255 T600 255 T800 255" stroke="#fff" stroke-width="3" fill="none" opacity=".7"/>
+<path d="M0 300 Q400 280 800 300 V450 H0Z" fill="#f1dfb5"/><path d="M0 300 Q200 310 400 296" stroke="#fff" stroke-width="4" fill="none" opacity=".8"/>
+<path d="M0 360 Q400 330 800 360 V450 H0Z" fill="#7fae5c"/>
+<rect x="300" y="160" width="300" height="200" fill="#c9634a"/><polygon points="290,165 450,110 610,165" fill="#6a3a30"/>
+<rect x="400" y="80" width="70" height="280" fill="#d8735a"/><polygon points="390,85 435,20 480,85" fill="#6a3a30"/>
+${[[320,190],[360,190],[500,190],[540,190],[320,260],[360,260],[500,260],[540,260],[420,120],[420,190],[420,260]].map(([x,y])=>`<rect x="${x}" y="${y}" width="28" height="40" fill="#f6f0e2" stroke="#fff" stroke-width="3"/>`).join('')}
+<rect x="290" y="320" width="320" height="12" fill="#fff"/>${[300,350,400,450,500,550,600].map(x=>`<rect x="${x}" y="320" width="6" height="40" fill="#fff"/>`).join('')}
+${oak(120,370,1,1)}${palm(720,370,1)}
+<path d="M660 420 a14 14 0 0 1 28 0" stroke="#fff" stroke-width="4" fill="none"/><circle cx="640" cy="428" r="7" fill="#e0453a"/>`,
+bar:i=>sky('#f2a07b','#fbe0c6',i)+`<path d="M0 240 Q200 200 400 230 T800 220 V450 H0Z" fill="#6f8f50"/>
+${tree(60,250,1.4,'#3f6a3a')}${tree(150,255,1.1,'#4a7a3e')}
+<path d="M560 250 V170 q40 -50 80 0 V250 M680 250 V190" stroke="#b9ab94" stroke-width="18" fill="none"/><rect x="545" y="245" width="150" height="10" fill="#a3957e"/>
+<path d="M120 330 L400 200 L680 330" fill="#7a5232"/><rect x="150" y="320" width="500" height="8" fill="#5a3a22"/>
+${[170,260,350,450,540,630].map(x=>`<rect x="${x}" y="320" width="12" height="90" fill="#6a4428"/>`).join('')}<path d="M200 320 L400 230 L600 320" stroke="#5a3a22" stroke-width="6" fill="none"/><path d="M400 230 V320" stroke="#5a3a22" stroke-width="6"/>
+${lights(176,340,636,340,10)}
+${[[20,350],[720,345]].map(([x,y])=>`<rect x="${x}" y="${y}" width="70" height="55" fill="#f4ecdf"/><polygon points="${x-6},${y+4} ${x+35},${y-26} ${x+76},${y+4}" fill="#4a4a52"/><rect x="${x+27}" y="${y+25}" width="16" height="30" fill="#3a5a6a"/>`).join('')}
+<rect y="410" width="800" height="40" fill="#4f7340"/>${[100,180,260,340,420,500,580,660].map(x=>`<ellipse cx="${x}" cy="412" rx="28" ry="16" fill="#3a5e30"/>`).join('')}`,
+pur:i=>sky('#9fd0ea','#eaf6fb',i)+`<path d="M0 220 Q200 170 420 210 T800 190 V450 H0Z" fill="#7aa856"/>
+${tree(60,230,1.3,'#4a7a3e')}${tree(740,215,1.4,'#3f6a3a')}${tree(680,225,1,'#4a7a3e')}
+<rect x="260" y="140" width="280" height="110" fill="#f7f3ea"/><polygon points="240,145 400,80 560,145" fill="#3e4a52"/><rect x="250" y="138" width="300" height="10" fill="#e6e0d2"/>
+${[280,330,380,420,470,520].map(x=>`<rect x="${x}" y="148" width="8" height="100" fill="#fff"/>`).join('')}${[296,346,436,486].map(x=>`<rect x="${x}" y="165" width="22" height="30" fill="#2f4a5a"/>`).join('')}<rect x="388" y="195" width="24" height="53" fill="#2f4a5a"/>
+<path d="M0 300 Q400 270 800 300 V340 Q400 320 0 345Z" fill="#3d7fa8"/><path d="M60 320 h160 M480 312 h200" stroke="#a9d4ea" stroke-width="3"/>
+<path d="M0 345 Q400 320 800 340 V450 H0Z" fill="#8cbf5e"/><ellipse cx="560" cy="400" rx="120" ry="26" fill="#a6d276"/>
+<path d="M600 400 V320" stroke="#fff" stroke-width="4"/><polygon points="600,320 640,332 600,344" fill="#e0453a"/><ellipse cx="600" cy="401" rx="8" ry="3" fill="#2b2b2b"/>
+<rect x="150" y="380" width="80" height="34" rx="6" fill="#e2a23a"/><rect x="160" y="362" width="50" height="22" fill="none" stroke="#3a3a3a" stroke-width="4"/><circle cx="168" cy="418" r="12" fill="#2b2b2b"/><circle cx="214" cy="418" r="12" fill="#2b2b2b"/>`,
+mon:i=>sky('#f4b68c','#f9e4cf',i)+`<path d="M0 230 Q300 210 800 225 V300 H0Z" fill="#7a9a6a"/>
+<rect y="295" width="800" height="155" fill="#5a8aa0"/>${[320,350,380,410].map((y,k)=>`<path d="M${100+k*90} ${y} h${220-k*20}" stroke="#f9d9b8" stroke-width="3" opacity=".6"/>`).join('')}
+<rect x="460" y="150" width="90" height="100" fill="#fbf8f1"/><polygon points="450,155 505,110 560,155" fill="#4a4a4a"/><rect x="490" y="60" width="30" height="60" fill="#fbf8f1"/><polygon points="485,62 505,15 525,62" fill="#4a4a4a"/><rect x="495" y="200" width="20" height="50" fill="#6a5040"/>
+<rect x="580" y="200" width="160" height="60" fill="#e8dcc6"/><polygon points="570,205 660,165 750,205" fill="#6a4a3a"/>${lights(580,215,740,215,7)}
+<rect x="300" y="285" width="10" height="20" fill="#6a4a3a"/><rect x="280" y="282" width="260" height="8" fill="#c8a272"/>
+<path d="M380 370 Q440 390 520 370 Q450 360 380 370Z" fill="#fff"/><path d="M440 368 V330 L470 362Z" fill="#fff"/>
+${oak(170,300,1.4,1)}${oak(780,310,1,1)}`
+};
+const scene=k=>{const id='g'+(uid++);return `<svg viewBox="0 0 800 450" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Illustration">${S[k](id)}</svg>`};
+
+/* ---------- helpers ---------- */
+const $=s=>document.querySelector(s);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const hrs=h=>{const H=Math.floor(h),m=Math.round((h-H)*60);return m?`${H}h ${m}m`:`${H}h`};
+let filter='all',hover=null;
+const shown=()=>V.filter(v=>filter==='all'||(filter==='drive'?Math.min(v.tlh,v.jax)<=3:v.f.includes(filter)));
+
+/* ---------- map ---------- */
+function drawMap(sel){
+  const vis=new Set(shown().map(v=>v.id));
+  const P=MAP.pts;
+  const cities=[['tlh','Tallahassee',8,14],['jax','Jacksonville',-74,-6],['atl','Atlanta',10,-6]];
+  let s=`<svg viewBox="0 0 600 720" preserveAspectRatio="xMidYMid meet" aria-label="Map of venues across the Southeast">`;
+  s+=MAP.states.map(t=>`<path class="st${['13','12','01','45'].includes(t.id)?'':' focus'}" d="${t.d}"/>`).join('');
+  s+=MAP.labels.map(l=>`<text class="sl" x="${l.x}" y="${l.y}">${l.t}</text>`).join('');
+  const sv=V.find(v=>v.id===sel);
+  if(sv)s+=sv.ap.map(a=>`<path class="route" d="M${P[sv.k][0]} ${P[sv.k][1]} L${P[a][0]} ${P[a][1]}"/>`).join('');
+  s+=Object.entries(AP).map(([c,[n,hub,dx,dy,an]])=>{const [x,y]=P[c];const z=hub?9:7;const lit=sv&&sv.ap.includes(c);
+    return `<g class="ap${hub?' hub':''}${lit?' lit':''}"><rect x="${x-z}" y="${y-z}" width="${z*2}" height="${z*2}" rx="4"/><path transform="translate(${x} ${y}) scale(${z/9})" d="M0 -6 L1.3 -1.5 L6 1 L6 2.4 L1.3 1.2 L1 4.2 L2.6 5.4 L2.6 6.3 L0 5.6 L-2.6 6.3 L-2.6 5.4 L-1 4.2 L-1.3 1.2 L-6 2.4 L-6 1 L-1.3 -1.5Z"/><text x="${x+dx}" y="${y+dy}" text-anchor="${an}"><tspan class="code">${c}</tspan> ${n}</text></g>`}).join('');
+  V.forEach((v,i)=>{const [x,y]=P[v.k];const on=v.id===sel||v.id===hover;
+    s+=`<g class="pin${on?' on':''}${vis.has(v.id)?'':' dim'}" data-id="${v.id}" tabindex="0" role="button" aria-label="${esc(v.n)}"><circle cx="${x}" cy="${y}" r="${on?14:11}"/><text x="${x}" y="${y}">${i+1}</text></g>`});
+  const t=V.find(v=>v.id===(hover||sel));
+  if(t){const [x,y]=P[t.k];const w=Math.max(t.n.length*7.4,t.budget.length*6.6)+24;let tx=x+20,ty=y-22;if(tx+w>590)tx=x-20-w;if(ty<8)ty=8;
+    s+=`<g class="tip" pointer-events="none"><rect x="${tx}" y="${ty}" width="${w}" height="44" rx="10"/><text x="${tx+12}" y="${ty+19}">${esc(t.n)}</text><text class="t2" x="${tx+12}" y="${ty+35}">${esc(t.budget)} · ${esc(t.loc)}</text></g>`}
+  s+=`</svg><div class="mapkey">● Venues, cheapest → priciest · <b style="color:var(--ink)">✈&#xFE0E;</b> Airports${sv?' · dashed = nearest airports':''}</div>`;
+  $('#map').innerHTML=s;
+}
+
+/* ---------- list view ---------- */
+function list(){
+  const vs=shown();
+  $('#left').innerHTML=`<div class="lead"><h2>${vs.length} venue${vs.length===1?'':'s'} to consider</h2></div>
+  <p class="note">Ordered cheapest to most expensive. Budgets are rough venue + food/drink ballparks for about 100–150 guests, not counting vendors, with guests paying for their own rooms unless noted.</p>
+  ${vs.length?`<div class="grid">${vs.map(v=>{const i=V.indexOf(v);return `<button class="card${hover===v.id?' hot':''}" data-id="${v.id}" aria-label="Open ${esc(v.n)}">
+    <div class="ph"><img src="img/${v.id}-1.jpg" alt="${esc(v.n)}" loading="lazy"><span class="badge">${esc(v.tags[0])}</span><span class="num">${i+1}</span><span class="cnt">${v.id==='jekyll'?9:8} photos</span></div>
+    <h3>${esc(v.n)}</h3><div class="loc">${esc(v.loc)}</div>
+    <div class="loc">${hrs(v.tlh)} from Tallahassee · ${hrs(v.jax)} from Jax</div>
+    <div class="loc">${v.id==='westgate'?'~3h drive from Miami':v.id==='jekyll'?'~6h drive from Miami, or fly to JAX':'From Miami: fly to '+v.sfl.match(/to ([A-Z]{3})/)[1]}</div>
+    <div class="pr"><b>${esc(v.budget)}</b> ${esc(v.bnote)}</div></button>`}).join('')}</div>`:'<p class="empty">No venues match this filter.</p>'}
+  <div class="cheat"><h3>Quick cheat sheet</h3><ul>
+  <li><b>Easiest to fly into:</b> Serenbe and Foxhall (25–30 min from Atlanta’s airport).</li>
+  <li><b>Best whole-property takeover feel:</b> Pursell Farms and Lewallen Farms.</li>
+  <li><b>Best built-in line-dancing energy:</b> Westgate River Ranch and Foxhall’s Stables (hardwood dance floor).</li>
+  <li><b>Music curfew:</b> only Lewallen publishes one (11 PM), so ask about music cutoffs on every inquiry call.</li></ul></div>`;
+  drawMap(null);
+}
+
+/* ---------- detail view ---------- */
+function detail(id){
+  const i=V.findIndex(v=>v.id===id),v=V[i];const ph=Array.from({length:v.id==='jekyll'?9:8},(_,j)=>j+1);
+  const mx=Math.max(...V.flatMap(x=>[x.tlh,x.jax]));
+  const bars=[['Tallahassee',v.tlh],['Jacksonville',v.jax],['Miami (MIA)',v.mia],['Ft. Lauderdale (FLL)',v.fll]];const best=Math.min(v.tlh,v.jax);
+  $('#left').innerHTML=`<div class="dt">
+  <div class="dnav"><button class="back" id="back">← All venues</button>
+   <div class="pn"><button id="prev" aria-label="Previous venue">‹</button><span>${i+1} of ${V.length}</span><button id="next" aria-label="Next venue">›</button></div></div>
+  <h2>${esc(v.n)}</h2>
+  <div class="sub"><span>${esc(v.loc)}</span><span>·</span>${v.rating?`<span>★ ${esc(v.rating)}</span><span>·</span>`:''}<a href="${esc(v.url)}" target="_blank" rel="noopener">See real photos on the venue site ↗</a></div>
+  <div class="gal"><div class="track" id="track">${ph.map(n=>`<img src="img/${v.id}-${n}.jpg" alt="${esc(v.n)} photo ${n}" loading="${n<3?'eager':'lazy'}">`).join('')}</div><button class="gb gp" id="gp" aria-label="Previous photo">‹</button><button class="gb gn" id="gn" aria-label="Next photo">›</button><span class="gc" id="gc">1 / ${ph.length}</span></div><div class="thumbs" id="thumbs">${ph.map(n=>`<button data-n="${n-1}" aria-label="Photo ${n}"${n===1?' class="on"':''}><img src="img/${v.id}-${n}.jpg" alt="" loading="lazy"></button>`).join('')}</div><p class="credit">Photos from the venue’s website.</p>
+  <div class="tags">${v.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div>
+  <div class="facts">
+   <div><b>${esc(v.budget)}</b><span>${esc(v.bnote||'venue + food & drink')}</span></div>
+   <div><b>${esc(v.guests)}</b><span>${v.guests==='Ask'?'max not published':'max guests'}</span></div>
+   <div><b>${esc(v.sleeps)}</b><span>sleep on site</span></div>
+   <div><b>${esc(v.air)}</b><span>${esc(v.airS)}</span></div>
+  </div>
+  <p class="setting">${esc(v.setting)}</p>
+  <div class="drive"><h3>Drive time <span style="font-weight:600;color:var(--mut);font-size:14px">(Miami and Fort Lauderdale times are estimates)</span></h3>${bars.map(([n,h])=>`<div class="bar${h===best?' best':''}"><span>${n}</span><i><em style="width:${(h/mx*100).toFixed(0)}%"></em></i><b>${hrs(h)}</b></div>`).join('')}<div class="sfl"><b>From Miami & Fort Lauderdale:</b> ${esc(v.sfl)}</div></div>
+  <div class="blks">
+   <div class="blk"><h3>Getting there</h3><p>${esc(v.airport)}</p></div>
+   <div class="blk"><h3>Where guests sleep</h3><p>${esc(v.lodging)}</p></div>
+   <div class="blk"><h3>Buyout & capacity</h3><p>${esc(v.buyout)}</p></div>
+   <div class="blk"><h3>Food, drink & budget</h3><p>${esc(v.food)}</p></div>
+   <div class="blk"><h3>What makes it fun</h3><p>${esc(v.fun)}</p></div>
+  </div>
+  <div class="spaces"><h3>Ceremony & reception spaces</h3>${v.spaces.map(([n,c,d])=>`<div class="sp"><div><b>${esc(n)}</b><span>${esc(d)}</span></div><i>${c?`<em style="width:${(c/500*100).toFixed(0)}%"></em>`:''}</i><strong>${c?c+(n.includes('Corral')?'+':''):'—'}</strong></div>`).join('')}<p class="fine">Bars show guest capacity, out of 500.</p></div>
+  <div class="blk2"><h3>Pricing details</h3><ul>${v.price.map(p=>`<li>${esc(p)}</li>`).join('')}</ul></div>
+  <div class="blk2"><h3>Wedding-weekend ideas</h3><p>${esc(v.weekend)}</p></div>
+  <div class="catch"><h3>The catch</h3><p>${esc(v.catch)}</p></div>
+  <p class="srcs">Sources: ${v.src.map(([t,u])=>`<a href="${esc(u)}" target="_blank" rel="noopener">${esc(t)} ↗</a>`).join(' · ')}</p>
+  <p class="ask">Details come from venue websites and wedding listings (December 2026) — confirm prices and capacities on the inquiry call, and ask about the music cutoff time.</p>
+  </div>`;
+  $('#back').onclick=()=>{location.hash=''};
+  $('#prev').onclick=()=>{location.hash=V[(i+V.length-1)%V.length].id};
+  $('#next').onclick=()=>{location.hash=V[(i+1)%V.length].id};
+  const tr=$('#track'),go=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:'smooth'});
+  $('#gp').onclick=()=>go(-1);$('#gn').onclick=()=>go(1);
+  tr.addEventListener('scroll',()=>{const n=Math.round(tr.scrollLeft/tr.clientWidth);$('#gc').textContent=(n+1)+' / '+ph.length;document.querySelectorAll('#thumbs button').forEach((b,j)=>b.classList.toggle('on',j===n))},{passive:true});
+  $('#thumbs').onclick=e=>{const b=e.target.closest('button');if(b)tr.scrollTo({left:b.dataset.n*tr.clientWidth,behavior:'smooth'})};
+  drawMap(id);
+  window.scrollTo({top:0});
+}
+
+/* ---------- routing & events ---------- */
+const cur=()=>{const h=location.hash.slice(1);return V.some(v=>v.id===h)?h:null};
+function route(){hover=null;document.body.classList.remove('map');setFab();const id=cur();id?detail(id):list()}
+function setFab(){const on=document.body.classList.contains('map');$('#fab').textContent=on?(cur()?'Show details':'Show list'):'Show map'}
+$('#fab').onclick=()=>{document.body.classList.toggle('map');setFab();drawMap(cur())};
+const hh=()=>document.documentElement.style.setProperty('--hh',document.querySelector('header').offsetHeight+'px');
+hh();window.addEventListener('resize',hh);
+window.addEventListener('hashchange',route);
+document.addEventListener('click',e=>{
+  const c=e.target.closest('.card,.pin');if(c){if(location.hash.slice(1)===c.dataset.id){document.body.classList.remove('map');setFab()}else location.hash=c.dataset.id;return}
+  const f=e.target.closest('.chip');if(f){filter=f.dataset.f;document.querySelectorAll('.chip').forEach(b=>b.setAttribute('aria-pressed',b===f));if(cur())location.hash='';else list()}
+});
+document.addEventListener('keydown',e=>{
+  const p=e.target.closest&&e.target.closest('.pin');if(p&&(e.key==='Enter'||e.key===' ')){e.preventDefault();location.hash=p.dataset.id;return}
+  if(cur()&&!/INPUT|TEXTAREA/.test(e.target.tagName)){if(e.key==='ArrowRight')$('#next').click();if(e.key==='ArrowLeft')$('#prev').click();if(e.key==='Escape')$('#back').click()}
+});
+let ht;
+document.addEventListener('mouseover',e=>{if(matchMedia('(hover:none)').matches)return;const c=e.target.closest('.card,.pin');const id=c?c.dataset.id:null;if(id===hover)return;clearTimeout(ht);ht=setTimeout(()=>{hover=id;drawMap(cur());document.querySelectorAll('.card').forEach(k=>k.classList.toggle('hot',k.dataset.id===hover))},40)});
+route();
+}
+</script>
+</body>
+</html>
