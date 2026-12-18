@@ -12,4 +12,5 @@
 
 export default {
   '/wedding-venues': { mode: 'public', title: 'Wedding venue shortlist' },
+  '/pajama-party': { mode: 'public', title: 'Ende Lonely Jew on XMas Pajama Party' },
 };
