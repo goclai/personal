@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Ende Lonely Jew on XMas Pajama Party</title>
-<meta name="description" content="You're invited: the annual Ende Lonely Jew on XMas Pajama Party. Friday, December 25 at 1:00 PM, 5852 Pine Tree Drive, Miami Beach. Wear your pajamas and RSVP.">
+<meta name="description" content="You're invited: the annual Ende Lonely Jew on XMas Pajama Party. Friday, December 25 at 2:00 PM, 5852 Pine Tree Drive, Miami Beach. Wear your pajamas and RSVP.">
 <meta property="og:title" content="The Annual Ende Lonely Jew on XMas Pajama Party">
-<meta property="og:description" content="Friday, December 25 at 1:00 PM. 5852 Pine Tree Drive, Miami Beach. Pajamas required. RSVP inside.">
+<meta property="og:description" content="Friday, December 25 at 2:00 PM. 5852 Pine Tree Drive, Miami Beach. Pajamas required. RSVP inside.">
 <meta property="og:image" content="https://personal-swart-two.vercel.app/pajama-party/thumb.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
@@ -44,7 +44,7 @@ a{color:var(--gold)}
   linear-gradient(225deg,var(--red) 25%,transparent 25%) -11px 0/22px 22px,
   linear-gradient(315deg,var(--red) 25%,transparent 25%) 0 0/22px 22px,
   linear-gradient(45deg,var(--red) 25%,var(--snow) 25%) 0 0/22px 22px}
-.wrap{position:relative;z-index:2;margin:0 auto;padding:28px 16px 0;display:grid;justify-items:center;gap:26px}
+.wrap{position:relative;z-index:2;margin:0 auto;padding:12px 12px;display:grid;justify-items:center;gap:10px}
 </style>
 <canvas id="snow" aria-hidden="true"></canvas>
 <div class="knit" aria-hidden="true"></div>
@@ -53,7 +53,9 @@ a{color:var(--gold)}
 
 <style>
 /* The picture is the page: sized to fill the screen height, title on top, RSVP button over the feet */
-.frame{width:min(100%,780px,calc((100vh - 70px) * .75));width:min(100%,780px,calc((100svh - 70px) * .75));min-width:min(100%,300px)}
+/* --r = everything that is not the picture (top trim, gaps, details strip), so the whole invite fits one screen */
+.frame{--r:172px;width:min(100%,780px,calc((100vh - var(--r)) * .75 + 20px));width:min(100%,780px,calc((100svh - var(--r)) * .75 + 20px));min-width:min(100%,230px)}
+@media (max-width:600px){.frame{--r:236px}}
 .window{background:#7a4a2b;padding:10px;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 3px #5d3519}
 .stage{position:relative;container-type:inline-size;border-radius:10px}
 .stage video{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#22355c}
@@ -71,7 +73,7 @@ a{color:var(--gold)}
 .cta:hover{background:#c22823}
 .cta small{display:block;font-family:var(--body);font-weight:700;font-size:.36em;letter-spacing:.08em;text-transform:uppercase;margin-top:.35em}
 @keyframes nudge{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.05)}}
-.sill{height:20px;margin:0 -10px;background:var(--snow);border-radius:14px 14px 6px 6px;box-shadow:0 6px 0 #cfd9f0}
+.sill{height:12px;margin:0 -8px;background:var(--snow);border-radius:10px 10px 5px 5px;box-shadow:0 3px 0 #cfd9f0}
 </style>
 <div class="frame">
   <div class="window">
@@ -80,16 +82,16 @@ a{color:var(--gold)}
         <source src="cartoon.mp4" type="video/mp4">
       </video>
       <h1 class="title"><span class="t1">The Annual Ende</span><span class="t2">Lonely Jew on XMas</span><span class="t3">Pajama Party</span></h1>
-      <button type="button" class="cta" id="rsvp-open" aria-haspopup="dialog">RSVP<small>Dec 25 · 1 PM · Pajamas on</small></button>
+      <button type="button" class="cta" id="rsvp-open" aria-haspopup="dialog">RSVP<small>Dec 25 · 2 PM · Pajamas on</small></button>
 
 <style>
 /* RSVP pop-up, sits over the tree */
-.shade{position:absolute;inset:0;border-radius:10px;background:rgba(12,26,54,.6)}
+.shade{position:fixed;inset:0;z-index:4;background:rgba(12,26,54,.6)}
 .shade[hidden],.rsvp[hidden]{display:none}
-.rsvp{position:absolute;z-index:2;left:50%;top:9%;transform:translateX(-50%);width:min(94%,460px);
-  background:var(--snow);color:var(--ink);border-radius:20px;padding:0 0 20px;overflow:hidden;box-shadow:0 24px 60px rgba(0,0,0,.6);
+.rsvp{position:fixed;z-index:5;left:50%;top:50%;transform:translate(-50%,-50%);width:min(calc(100vw - 24px),460px);max-height:calc(100vh - 20px);max-height:calc(100svh - 20px);overflow:auto;
+  background:var(--snow);color:var(--ink);border-radius:20px;padding:0 0 20px;box-shadow:0 24px 60px rgba(0,0,0,.6);
   font-size:16px;animation:pop .22s ease-out}
-@keyframes pop{from{opacity:.4;transform:translateX(-50%) scale(.94)}to{opacity:1;transform:translateX(-50%) scale(1)}}
+@keyframes pop{from{opacity:.4;transform:translate(-50%,-50%) scale(.94)}to{opacity:1;transform:translate(-50%,-50%) scale(1)}}
 .plaid{height:16px;background:
   repeating-linear-gradient(90deg,rgba(12,26,54,.55) 0 8px,transparent 8px 24px),
   repeating-linear-gradient(0deg,rgba(12,26,54,.35) 0 4px,transparent 4px 8px),var(--red)}
@@ -163,23 +165,22 @@ fieldset{border:0;margin:0;padding:0}
 </div>
 
 <style>
-.lede{font-size:1.1rem;max-width:34em;margin:0;color:var(--mist);text-align:center;text-wrap:balance}
-.facts{width:min(100%,780px);display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px;margin:0;padding:0;list-style:none}
-.facts li{background:rgba(245,248,255,.08);border:1px solid rgba(245,248,255,.18);border-radius:14px;padding:14px 16px}
-.facts span{display:block;font-size:.74rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:2px}
-.facts strong{font-size:1.08rem;font-weight:600}
-.facts small{display:block;font-size:.9rem;color:var(--mist)}
+.facts{width:min(100%,780px);display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0;padding:0;list-style:none}
+.facts li{background:rgba(12,26,54,.84);border:1px solid rgba(245,248,255,.2);border-radius:12px;padding:7px 12px 8px;line-height:1.3}
+.facts span{display:block;font-size:.68rem;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--gold)}
+.facts strong{display:block;font-size:.95rem;font-weight:600}
+.facts small{display:block;font-size:.8rem;color:var(--mist)}
+@media (max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .where{grid-column:1/-1;grid-row:2}}
 </style>
-<p class="lede">Everyone else is busy. Come over in your pajamas. It's snowing outside (trust us) and it's warm in here.</p>
 <ul class="facts">
-  <li><span>When</span><strong>Friday, December 25, 2026</strong><small>1:00 PM</small></li>
-  <li><span>Where</span><strong>5852 Pine Tree Drive</strong><small>Miami Beach, FL 33140 · <a href="https://www.google.com/maps/search/?api=1&query=5852+Pine+Tree+Drive+Miami+Beach+FL+33140" target="_blank" rel="noopener">Open map</a></small></li>
-  <li><span>Wear</span><strong>Pajamas</strong><small>Flannel and ugly sweaters encouraged</small></li>
+  <li><span>When</span><strong>Fri, Dec 25, 2026</strong><small>2:00 PM</small></li>
+  <li class="where"><span>Where</span><strong>5852 Pine Tree Drive</strong><small>Miami Beach, FL 33140 · <a href="https://www.google.com/maps/search/?api=1&query=5852+Pine+Tree+Drive+Miami+Beach+FL+33140" target="_blank" rel="noopener">Open map</a></small></li>
+  <li><span>Wear</span><strong>Pajamas</strong><small>Ugly sweaters welcome</small></li>
 </ul>
 </main>
 
 <style>
-.ground{position:relative;z-index:1;margin-top:48px;line-height:0}
+.ground{position:fixed;left:0;right:0;bottom:0;z-index:0;line-height:0;pointer-events:none}
 .ground svg{display:block;width:100%;height:auto}
 </style>
 <div class="ground" aria-hidden="true">
@@ -222,7 +223,7 @@ fieldset{border:0;margin:0;padding:0}
 /* RSVP pop-up over the tree */
 (function(){
   const $=i=>document.getElementById(i),pop=$('rsvp-pop'),shade=$('rsvp-shade'),open=$('rsvp-open');
-  function show(){pop.hidden=false;shade.hidden=false;open.style.visibility='hidden';$('guest-name').focus({preventScroll:true});pop.scrollIntoView({block:'nearest',behavior:'smooth'})}
+  function show(){pop.hidden=false;shade.hidden=false;open.style.visibility='hidden';$('guest-name').focus({preventScroll:true})}
   function hide(){pop.hidden=true;shade.hidden=true;open.style.visibility='';open.focus({preventScroll:true})}
   open.addEventListener('click',show);$('rsvp-close').addEventListener('click',hide);shade.addEventListener('click',hide);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)hide()});
@@ -237,7 +238,7 @@ fieldset{border:0;margin:0;padding:0}
     const name=$('guest-name').value.trim(),yes=$('attend-yes').checked;
     const n=Math.max(1,Math.min(20,parseInt($('party-size').value,10)||1)),note=$('guest-note').value.trim();
     const subject='RSVP: '+(name||'Guest')+(yes?' is IN for the Pajama Party':" can't make the Pajama Party");
-    const lines=['RSVP for the Annual Ende Lonely Jew on XMas Pajama Party','Friday, December 25, 2026 at 1:00 PM','5852 Pine Tree Drive, Miami Beach, FL 33140','',
+    const lines=['RSVP for the Annual Ende Lonely Jew on XMas Pajama Party','Friday, December 25, 2026 at 2:00 PM','5852 Pine Tree Drive, Miami Beach, FL 33140','',
       'Name: '+name, yes?'Coming: Yes, pajamas on':"Coming: No, can't make it"];
     if(yes)lines.push('Party of: '+n);
     if(note)lines.push('Note: '+note);
@@ -264,7 +265,7 @@ fieldset{border:0;margin:0;padding:0}
       if(!r.ok||String(j.success)!=='true')throw new Error('not sent');
       form.hidden=true;form.style.display='none';
       $('rsvp-done-h').textContent=m.yes?"You're on the list, "+m.name+'.':'Sorry to miss you, '+m.name+'.';
-      $('rsvp-done-p').textContent=m.yes?'See you Friday, December 25 at 1:00 PM. Pajamas on.':'Your RSVP went to the hosts.';
+      $('rsvp-done-p').textContent=m.yes?'See you Friday, December 25 at 2:00 PM. Pajamas on.':'Your RSVP went to the hosts.';
       done.hidden=false;
     }catch(_){fallback(m)}
   });
