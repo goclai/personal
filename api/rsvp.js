@@ -25,13 +25,14 @@ export default async function handler(req, res) {
   const note = clean(body.note, 500);
   const at = new Date().toISOString();
   const num = (v, max) => { const n = parseInt(v, 10); return Number.isFinite(n) ? Math.max(0, Math.min(max, n)) : null; };
-  const bucks = num(body.bucks, 5000);
+  const score = num(body.score, 5000);   // best present-grab score, if they played
   const presents = num(body.presents, 500);
+  const plays = num(body.plays, 3);
 
   const slug = name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 40) || 'guest';
   try {
     await put(`pajama-party-2026/rsvps/${at.replace(/[:.]/g, '-')}-${slug}.json`,
-      JSON.stringify({ name, coming, size, note, bucks, presents, at }),
+      JSON.stringify({ name, coming, size, note, score, presents, plays, at }),
       { access: 'private', addRandomSuffix: true, contentType: 'application/json' });
   } catch (err) {
     console.error(JSON.stringify({ event: 'rsvp_save_failed', message: String(err && err.message || err) }));

@@ -146,7 +146,7 @@ fieldset{border:0;margin:0;padding:0}
 /* Present-grab game: an original 8-bit style winter field, drawn on a canvas. Opens when RSVP is tapped. */
 .game{position:fixed;inset:0;z-index:3;background:#6ec3f4;font-family:"Press Start 2P",ui-monospace,monospace;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
 .game[hidden]{display:none}
-.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;image-rendering:pixelated}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:none;image-rendering:pixelated}
 .hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;
   font-size:clamp(10px,2.6vw,16px);text-shadow:2px 2px 0 #0c1a36;pointer-events:none}
 .hud b{font-weight:400;color:var(--gold)}
@@ -162,6 +162,7 @@ fieldset{border:0;margin:0;padding:0}
 .g-end .bucks{font-size:clamp(26px,9vw,46px);color:#7CFC9A;margin:6px 0 4px;text-shadow:3px 3px 0 #000}
 .g-end .rank{color:var(--gold)}
 .g-btn{display:block;width:100%;margin-top:12px;font:inherit;font-size:clamp(10px,2.8vw,14px);line-height:1.4;color:#fff;background:var(--red);border:4px solid #fff;padding:14px 10px;cursor:pointer}
+.g-btn[hidden]{display:none}
 .g-btn.alt{background:transparent;border-color:#8fa3cf;color:#cfdaf5;font-size:clamp(8px,2.2vw,11px);padding:10px}
 .endecard{margin:6px 22px 12px;padding:14px 16px;border-radius:14px;color:#fff;display:grid;gap:2px;
   background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px),linear-gradient(135deg,var(--pine),#0f4a2d);border:2px dashed var(--gold)}
@@ -173,15 +174,15 @@ fieldset{border:0;margin:0;padding:0}
 <div class="game" id="game" hidden>
   <canvas id="game-c" aria-label="Falling presents. Tap or click them to grab them."></canvas>
   <div class="hud"><span>SCORE <b id="g-score">0</b></span><span>TIME <b id="g-time">20</b></span><button type="button" class="g-skip" id="g-skip">SKIP TO RSVP</button></div>
-  <div class="g-banner" id="g-banner">GRAB THE PRESENTS!<small>Tap as many as you can. Gold ones are worth the most.</small></div>
+  <div class="g-banner" id="g-banner">GRAB THE PRESENTS!<small>Tap as many as you can. Gold ones are worth the most.</small><small id="g-beat"></small></div>
   <div class="g-end" id="g-end" role="dialog" aria-labelledby="g-end-h" hidden>
     <h3 id="g-end-h">TIME'S UP!</h3>
     <p>You grabbed <span id="g-count">0</span> presents.</p>
-    <p>You can redeem them for</p>
-    <div class="bucks" id="g-bucks">$0</div>
-    <p>in Xmas Bucks</p>
+    <div class="bucks" id="g-bucks">0</div>
+    <p>points<span id="g-best"></span></p>
     <p class="rank" id="g-rank"></p>
-    <button type="button" class="g-btn" id="g-redeem">REDEEM MY ENDE CARD</button>
+    <p>Will it still be the high score on Xmas?</p>
+    <button type="button" class="g-btn" id="g-redeem">POST MY SCORE + RSVP</button>
     <button type="button" class="g-btn alt" id="g-again">PLAY AGAIN</button>
   </div>
 </div>
@@ -191,9 +192,9 @@ fieldset{border:0;margin:0;padding:0}
   <button type="button" class="close" id="rsvp-close" aria-label="Close RSVP">✕</button>
   <h2 id="rsvp-h">RSVP</h2>
   <div class="endecard" id="ende-card" hidden>
-    <span class="ec-top">Ende Card</span>
-    <span class="ec-amt" id="ende-amt">$0</span>
-    <span class="ec-sub">in Xmas Bucks · <span id="ende-rank"></span></span>
+    <span class="ec-top">Your best score</span>
+    <span class="ec-amt" id="ende-amt">0</span>
+    <span class="ec-sub" id="ende-rank"></span>
   </div>
   <p class="sub" id="rsvp-sub">Fill this in and tap send. It goes straight to the hosts.</p>
   <form id="rsvp-form" novalidate>
@@ -275,8 +276,8 @@ fieldset{border:0;margin:0;padding:0}
   function show(){
     const g=window.partyGame&&window.partyGame.result;
     $('ende-card').hidden=!g;
-    if(g){$('ende-amt').textContent='$'+g.bucks;$('ende-rank').textContent=g.rank;$('rsvp-h').textContent='Redeem your Ende Card';
-      $('rsvp-sub').textContent='Tell us who is coming and your Xmas Bucks are yours.';$('rsvp-send').textContent='Redeem and RSVP';}
+    if(g){$('ende-amt').textContent=g.score+' points';$('ende-rank').textContent=g.status;$('rsvp-h').textContent='Post your score';
+      $('rsvp-sub').textContent='RSVP to put your score on the board.';$('rsvp-send').textContent='Post score and RSVP';}
     pop.hidden=false;shade.hidden=false;$('guest-name').focus({preventScroll:true})}
   function hide(){pop.hidden=true;shade.hidden=true;if(window.partyGame)window.partyGame.close();open.focus({preventScroll:true})}
   window.partyRSVP={show,hide};
@@ -289,9 +290,17 @@ fieldset{border:0;margin:0;padding:0}
   const $=i=>document.getElementById(i),box=$('game'),c=$('game-c'),x=c.getContext('2d');
   const KINDS=[{v:5,box:'#d7322d',lid:'#a3201c',rib:'#ffe9a8',p:.40},{v:5,box:'#1d9a55',lid:'#12683a',rib:'#ffffff',p:.35},
                {v:10,box:'#3f6fe0',lid:'#2a4cab',rib:'#ffd84d',p:.17},{v:25,box:'#f4c44f',lid:'#c9972a',rib:'#d7322d',p:.08}];
-  const ROUND=20;let w=0,h=0,scene=null,items=[],pops=[],score=0,count=0,left=ROUND,last=0,spawnIn=0,state='off',raf=0,t0=0;
+  const ROUND=20,MAX_PLAYS=3,KEY='pajama26-plays';let w=0,h=0,scene=null,items=[],pops=[],score=0,count=0,left=ROUND,last=0,spawnIn=0,state='off',raf=0,t0=0;
   const api=window.partyGame={result:null,close(){state='off';cancelAnimationFrame(raf);box.hidden=true}};
-  function rank(b){return b>=250?"Santa's Favorite":b>=120?'Head Elf':b>0?'Stocking Stuffer':'On the Naughty List'}
+  // Three plays per guest, best score counts. Remembered in this browser so a refresh does not reset it.
+  let plays=0,best=0,bestCount=0,top=null;
+  try{const m=JSON.parse(localStorage.getItem(KEY)||'{}');plays=Math.min(MAX_PLAYS,m.plays|0);best=m.best|0;bestCount=m.count|0}catch(_){}
+  const remember=()=>{try{localStorage.setItem(KEY,JSON.stringify({plays,best,count:bestCount}))}catch(_){}};
+  async function loadTop(){try{const r=await fetch('/api/highscore/',{headers:{Accept:'application/json'}});const j=await r.json();if(r.ok&&j.ok)top=j;}catch(_){}return top}
+  function status(sc){if(!top)return '';if(top.top==null)return sc>0?'First score on the board!':'';
+    if(sc>top.top)return 'NEW HIGH SCORE! You beat '+top.top+'.';if(sc===top.top)return 'Tied for the high score: '+top.top+'.';
+    return 'High score to beat: '+top.top+(top.name?' ('+top.name+')':'')+'.'}
+  function setResult(){api.result=plays>0?{score:best,count:bestCount,plays,status:status(best)}:null}
   function size(){const d=Math.min(devicePixelRatio||1,2);w=box.clientWidth;h=box.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=false;paintScene()}
   function paintScene(){
     scene=document.createElement('canvas');scene.width=w;scene.height=h;const g=scene.getContext('2d');
@@ -318,6 +327,14 @@ fieldset{border:0;margin:0;padding:0}
     x.fillStyle=o.k.rib;x.fillRect(px+s/2-q,py+q*2,q*2,s-q*2);x.fillRect(px,py+s/2+q,s,q*2);
     x.fillRect(px+s/2-q*4,py,q*3,q*2);x.fillRect(px+s/2+q,py,q*3,q*2);
     if(o.k.v===25){x.fillStyle='#fff';x.fillRect(px+q*2,py+q*5,q,q);x.fillRect(px+s-q*3,py+s-q*3,q,q)}}
+  // The aim marker: a glowing red nose that follows the mouse, or flashes where a finger taps.
+  let aim=null;
+  function drawAim(t){if(!aim||(aim.until&&t>aim.until))return;const r=Math.max(11,Math.min(18,w*.022)),q=Math.max(2,Math.round(r/5));
+    x.globalAlpha=.28;x.fillStyle='#ff5a4d';x.beginPath();x.arc(aim.x,aim.y,r*1.9+Math.sin(t/160)*2,0,6.283);x.fill();x.globalAlpha=1;
+    x.fillStyle='#7a0d0a';x.beginPath();x.arc(aim.x,aim.y,r+q,0,6.283);x.fill();
+    x.fillStyle='#e0201a';x.beginPath();x.arc(aim.x,aim.y,r,0,6.283);x.fill();
+    x.fillStyle='#ff6b5e';x.beginPath();x.arc(aim.x-r*.2,aim.y-r*.2,r*.6,0,6.283);x.fill();
+    x.fillStyle='#fff';x.fillRect(Math.round(aim.x-r*.5),Math.round(aim.y-r*.55),q*2,q*2)}
   function frame(t){
     if(state!=='play')return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
     left=Math.max(0,ROUND-(t-t0)/1000);spawnIn-=dt;
@@ -326,23 +343,35 @@ fieldset{border:0;margin:0;padding:0}
     items=items.filter(o=>(o.y+=o.vy*dt)<h+10);for(const o of items)drawItem(o,t);
     x.font='14px "Press Start 2P",monospace';x.textAlign='center';
     pops=pops.filter(pp=>(pp.a-=dt*1.6)>0);for(const pp of pops){pp.y-=50*dt;x.globalAlpha=Math.max(0,pp.a);x.fillStyle='#0c1a36';x.fillText(pp.t,pp.x+2,pp.y+2);x.fillStyle=pp.c;x.fillText(pp.t,pp.x,pp.y)}x.globalAlpha=1;
+    drawAim(t);
     $('g-time').textContent=Math.ceil(left);
     if(left<=0)return finish();raf=requestAnimationFrame(frame)}
   function grab(e){if(state!=='play')return;const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,pad=14;
     for(let i=items.length-1;i>=0;i--){const o=items[i],ox=o.dx==null?o.x:o.dx;
       if(mx>=ox-pad&&mx<=ox+o.s+pad&&my>=o.y-pad&&my<=o.y+o.s+pad){items.splice(i,1);score+=o.k.v;count++;
-        pops.push({x:ox+o.s/2,y:o.y,t:'+$'+o.k.v,c:o.k.v===25?'#ffe066':'#fff',a:1});$('g-score').textContent=score;break}}}
+        pops.push({x:ox+o.s/2,y:o.y,t:'+'+o.k.v,c:o.k.v===25?'#ffe066':'#fff',a:1});$('g-score').textContent=score;break}}}
   function finish(){state='end';cancelAnimationFrame(raf);x.drawImage(scene,0,0);
-    api.result={bucks:score,count,rank:rank(score)};
-    $('g-count').textContent=count;$('g-bucks').textContent='$'+score;$('g-rank').textContent='Rank: '+api.result.rank;
+    plays=Math.min(MAX_PLAYS,plays+1);if(score>best){best=score;bestCount=count}remember();setResult();
+    const leftPlays=MAX_PLAYS-plays;
+    $('g-count').textContent=count;$('g-bucks').textContent=score;
+    $('g-best').textContent=plays>1?' · your best: '+best:'';
+    $('g-rank').textContent=status(best);
+    loadTop().then(()=>{setResult();$('g-rank').textContent=status(best)});
+    $('g-again').hidden=leftPlays<=0;$('g-again').textContent='PLAY AGAIN ('+leftPlays+' LEFT)';
     $('g-end').hidden=false;$('g-redeem').focus({preventScroll:true})}
-  function start(){box.hidden=false;size();items=[];pops=[];score=0;count=0;left=ROUND;spawnIn=0;api.result=null;
+  function start(){
+    if(plays>=MAX_PLAYS){box.hidden=false;size();x.drawImage(scene,0,0);loadTop().then(setResult);return toForm()}   // out of plays: straight to the form
+    box.hidden=false;size();items=[];pops=[];score=0;count=0;left=ROUND;spawnIn=0;
     $('g-score').textContent='0';$('g-time').textContent=ROUND;$('g-end').hidden=true;$('g-banner').hidden=false;$('g-skip').hidden=false;
+    $('g-beat').textContent='Play '+(plays+1)+' of '+MAX_PLAYS+(top&&top.top!=null?' · High score: '+top.top:'');
+    loadTop().then(t=>{if(t&&t.top!=null&&state==='ready')$('g-beat').textContent='Play '+(plays+1)+' of '+MAX_PLAYS+' · High score: '+t.top});
     x.drawImage(scene,0,0);state='ready';
-    setTimeout(()=>{if(state!=='ready')return;$('g-banner').hidden=true;state='play';t0=last=performance.now();raf=requestAnimationFrame(frame)},1600)}
-  function toForm(){if(state==='play'||state==='ready'){state='end';cancelAnimationFrame(raf)}$('g-end').hidden=true;$('g-banner').hidden=true;$('g-skip').hidden=true;window.partyRSVP.show()}
+    setTimeout(()=>{if(state!=='ready')return;$('g-banner').hidden=true;state='play';t0=last=performance.now();raf=requestAnimationFrame(frame)},1800)}
+  function toForm(){if(state==='play'||state==='ready'){state='end';cancelAnimationFrame(raf)}setResult();$('g-end').hidden=true;$('g-banner').hidden=true;$('g-skip').hidden=true;window.partyRSVP.show()}
   $('rsvp-open').addEventListener('click',start);
-  c.addEventListener('pointerdown',e=>{e.preventDefault();grab(e)});
+  const aimAt=e=>{const r=c.getBoundingClientRect();aim={x:e.clientX-r.left,y:e.clientY-r.top,until:e.pointerType==='mouse'?0:performance.now()+350}};
+  c.addEventListener('pointermove',aimAt);c.addEventListener('pointerleave',()=>{aim=null});
+  c.addEventListener('pointerdown',e=>{e.preventDefault();aimAt(e);grab(e)});
   $('g-skip').addEventListener('click',toForm);$('g-redeem').addEventListener('click',toForm);$('g-again').addEventListener('click',start);
   addEventListener('resize',()=>{if(!box.hidden){size();if(state!=='play')x.drawImage(scene,0,0)}});
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden&&$('rsvp-pop').hidden)api.close()});
@@ -362,7 +391,7 @@ fieldset{border:0;margin:0;padding:0}
     if(yes)lines.push('Party of: '+n);
     if(note)lines.push('Note: '+note);
     const g=window.partyGame&&window.partyGame.result;
-    if(g)lines.push('Ende Card: $'+g.bucks+' in Xmas Bucks ('+g.count+' presents, '+g.rank+')');
+    if(g)lines.push('Present-grab best score: '+g.score+' points ('+g.count+' presents)');
     return {name,yes,n,note,g,subject,body:lines.join('\n')};
   }
   function fallback(m){
@@ -379,13 +408,13 @@ fieldset{border:0;margin:0;padding:0}
       const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
       const r=await fetch('/api/rsvp/',{method:'POST',signal:ctl.signal,
         headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({name:m.name,coming:m.yes,size:m.n,note:m.note,hp:$('rsvp-hp').value,bucks:m.g?m.g.bucks:null,presents:m.g?m.g.count:null})});
+        body:JSON.stringify({name:m.name,coming:m.yes,size:m.n,note:m.note,hp:$('rsvp-hp').value,score:m.g?m.g.score:null,presents:m.g?m.g.count:null,plays:m.g?m.g.plays:null})});
       clearTimeout(timer);
       const j=await r.json().catch(()=>({}));
       if(!r.ok||j.ok!==true)throw new Error('not sent');
       form.hidden=true;form.style.display='none';
       $('rsvp-done-h').textContent=m.yes?"You're on the list, "+m.name+'.':'Sorry to miss you, '+m.name+'.';
-      $('rsvp-done-p').textContent=(m.yes?'See you Friday, December 25 at 2:00 PM. Pajamas on.':'Your RSVP went to the hosts.')+(m.g?' Your Ende Card is loaded with $'+m.g.bucks+' in Xmas Bucks.':'');
+      $('rsvp-done-p').textContent=(m.yes?'See you Friday, December 25 at 2:00 PM. Pajamas on.':'Your RSVP went to the hosts.')+(m.g?' Your score of '+m.g.score+' is on the board.':'');
       done.hidden=false;
     }catch(_){fallback(m)}
   });

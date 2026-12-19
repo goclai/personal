@@ -36,7 +36,7 @@ export default async function handler(req, res) {
   const yes = current.filter((r) => r.coming);
   const heads = yes.reduce((n, r) => n + (Number(r.size) || 1), 0);
   const when = (iso) => { try { return new Date(iso).toLocaleString('en-US', { timeZone: 'America/New_York', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }); } catch { return ''; } };
-  const tr = rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="${r.coming ? 'y' : 'n'}">${r.coming ? 'Coming' : "Can't make it"}</td><td class="num">${r.coming ? esc(r.size) : ''}</td><td class="num">${r.bucks == null ? '' : '$' + esc(r.bucks)}</td><td>${esc(r.note || '')}</td><td class="t">${esc(when(r.at))}</td></tr>`).join('');
+  const tr = rows.map((r) => `<tr><td>${esc(r.name)}</td><td class="${r.coming ? 'y' : 'n'}">${r.coming ? 'Coming' : "Can't make it"}</td><td class="num">${r.coming ? esc(r.size) : ''}</td><td class="num">${r.score == null ? '' : esc(r.score)}</td><td>${esc(r.note || '')}</td><td class="t">${esc(when(r.at))}</td></tr>`).join('');
   res.setHeader('Content-Type', 'text/html; charset=utf-8');
   return res.status(200).send(`<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex"><title>Pajama party guest list</title>
@@ -62,6 +62,6 @@ tr:last-child td{border-bottom:0}
 <h1>Pajama party guest list</h1>
 <p>Friday, December 25, 2026 at 2:00 PM. Newest RSVP first. If someone answers twice, their latest answer is the one counted.</p>
 <div class="tiles"><div><b>${heads}</b><span>people coming</span></div><div><b>${yes.length}</b><span>yes RSVPs</span></div><div><b>${current.length - yes.length}</b><span>can't make it</span></div></div>
-<div class="wrap">${rows.length ? `<table><thead><tr><th>Name</th><th>Answer</th><th>Party of</th><th>Xmas Bucks</th><th>Note</th><th>Sent</th></tr></thead><tbody>${tr}</tbody></table>` : '<div class="empty">No RSVPs yet.</div>'}</div>
+<div class="wrap">${rows.length ? `<table><thead><tr><th>Name</th><th>Answer</th><th>Party of</th><th>Game score</th><th>Note</th><th>Sent</th></tr></thead><tbody>${tr}</tbody></table>` : '<div class="empty">No RSVPs yet.</div>'}</div>
 </main></body></html>`);
 }
