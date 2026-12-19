@@ -65,6 +65,7 @@ a{color:var(--gold)}
 /* --r = everything that is not the picture (top trim, gaps, details strip), so the whole invite fits one screen */
 .frame{--r:172px;width:min(100%,780px,calc((100vh - var(--r)) * .75 + 20px));width:min(100%,780px,calc((100svh - var(--r)) * .75 + 20px));min-width:min(100%,230px)}
 @media (max-width:600px){.frame{--r:236px}}
+@media (max-width:360px){.frame{--r:262px}}
 .window{background:#7a4a2b;padding:10px;border-radius:18px;box-shadow:0 30px 60px rgba(0,0,0,.45),inset 0 0 0 3px #5d3519}
 .stage{position:relative;container-type:inline-size;border-radius:10px}
 .stage video{display:block;width:100%;height:auto;aspect-ratio:3/4;object-fit:cover;border-radius:10px;background:#22355c}
@@ -144,6 +145,14 @@ fieldset{border:0;margin:0;padding:0}
 .facts strong{display:block;font-size:.95rem;font-weight:600}
 .facts small{display:block;font-size:.8rem;color:var(--mist)}
 @media (max-width:600px){.facts{grid-template-columns:repeat(2,minmax(0,1fr))}.facts .where{grid-column:1/-1;grid-row:2}}
+/* Phone turned sideways (short and wide): picture on the left, details stacked on the right */
+@media (max-height:500px) and (min-width:560px){
+  .wrap{--pic:calc((100vh - 88px) * .75 + 20px);grid-template-columns:var(--pic) minmax(0,300px);align-items:center;justify-content:center;column-gap:18px}
+  @supports (height:100svh){.wrap{--pic:calc((100svh - 88px) * .75 + 20px)}}
+  .frame{width:100%;min-width:0}
+  .facts{grid-template-columns:minmax(0,1fr);width:100%}
+  .facts .where{grid-column:auto;grid-row:auto}
+}
 </style>
 <ul class="facts">
   <li><span>When</span><strong>Fri, Dec 25, 2026</strong><small>2:00 PM</small></li>
@@ -184,6 +193,34 @@ fieldset{border:0;margin:0;padding:0}
 .ec-top{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;color:var(--gold)}
 .ec-amt{font-family:var(--display);font-size:2.2rem;line-height:1}
 .ec-sub{font-size:.85rem}
+/* Short screens: tighten the game cards so START! and the buttons stay in view */
+@media (max-height:520px){
+  .g-intro,.g-end{width:min(94vw,640px);padding:10px 14px 12px}
+  .g-intro h3,.g-end h3{margin-bottom:6px;font-size:14px}
+  .g-intro p,.g-end p{margin-bottom:6px;font-size:8px;line-height:1.6}
+  .legend{margin-bottom:8px;gap:6px}
+  .legend li{grid-auto-flow:column;align-items:center;justify-content:center;gap:6px;padding:4px}
+  .gift{width:24px}
+  .g-end .bucks{font-size:22px;margin:0}
+  .g-end p{margin-bottom:3px}
+  .g-btn{margin-top:6px;padding:9px 10px;font-size:11px}
+  .g-end{display:grid;grid-template-columns:1fr 1fr;column-gap:10px;align-items:stretch}
+  .g-end>*{grid-column:1/-1}
+  .g-end>.g-btn{grid-column:auto;font-size:10px}
+  .hud{padding:6px 10px}
+}
+/* Big screens: scale the game cards and scoreboard up so they do not look lost */
+@media (min-width:1100px) and (min-height:760px){
+  .g-intro,.g-end{width:680px;padding:30px 28px 26px}
+  .g-intro h3,.g-end h3{font-size:28px;margin-bottom:18px}
+  .g-intro p,.g-end p{font-size:14px;margin-bottom:16px}
+  .legend{gap:12px;margin-bottom:18px}
+  .legend li{font-size:12px;padding:14px 6px 12px}.legend b{font-size:22px}
+  .gift{width:60px}
+  .g-end .bucks{font-size:64px}
+  .g-btn{font-size:18px;padding:18px 12px}.g-btn.alt{font-size:13px;padding:13px}
+  .hud{font-size:20px;padding:18px 22px}.g-skip{font-size:13px;padding:10px 14px}
+}
 </style>
 <div class="game" id="game" hidden>
   <canvas id="game-c" aria-label="Falling presents. Tap or click them to grab them."></canvas>
