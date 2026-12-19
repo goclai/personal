@@ -1,10 +1,12 @@
 # personal
 
-Jonathon's personal site, served at **unworq.com** from Vercel.
+Jonathon's personal site, served at **jonathonende.com** from Vercel (project `personal` in the GoClai team, publishing from `meet-clai/personal`).
 
 - `index.html` — the landing page at unworq.com
 - `wedding-venues/` — the wedding venue shortlist at unworq.com/wedding-venues/
-- `pajama-party/` — the Xmas-day pajama party invite and RSVP at unworq.com/pajama-party/ (RSVPs are emailed through formsubmit.co)
+- `pajama-party/` — the Xmas-day pajama party invite, present-grab game and RSVP at /pajama-party/
+- `api/rsvp.js` — saves each RSVP as a private file in Vercel Blob storage
+- `api/guests.js` — the guest list at /pajama-party/guests/ (password: `PASSWORD_PAJAMA_PARTY_GUESTS` in Vercel)
 - `access.js` — who can open each page: public, password or email
 - `middleware.js` — enforces `access.js` before a page loads
 

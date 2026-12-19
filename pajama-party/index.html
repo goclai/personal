@@ -7,16 +7,16 @@
 <meta name="description" content="You're invited: the annual Ende Lonely Jew on XMas Pajama Party. Friday, December 25 at 2:00 PM, 5852 Pine Tree Drive, Miami Beach. Wear your pajamas and RSVP.">
 <meta property="og:title" content="The Annual Ende Lonely Jew on XMas Pajama Party">
 <meta property="og:description" content="Friday, December 25 at 2:00 PM. 5852 Pine Tree Drive, Miami Beach. Pajamas required. RSVP inside.">
-<meta property="og:image" content="https://personal-swart-two.vercel.app/pajama-party/thumb.jpg">
+<meta property="og:image" content="https://jonathonende.com/pajama-party/thumb.jpg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:url" content="https://personal-swart-two.vercel.app/pajama-party/">
+<meta property="og:url" content="https://jonathonende.com/pajama-party/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://personal-swart-two.vercel.app/pajama-party/thumb.jpg">
+<meta name="twitter:image" content="https://jonathonende.com/pajama-party/thumb.jpg">
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bagel+Fat+One&family=Figtree:wght@400;500;600;700&family=Press+Start+2P&display=swap" rel="stylesheet">
 <style>
 :root{
   /* Layout: a snowy Miami night seen from outside; invite card left = cartoon in a window frame, right = details + RSVP. One theme on purpose. */
@@ -95,7 +95,7 @@ a{color:var(--gold)}
 .plaid{height:16px;background:
   repeating-linear-gradient(90deg,rgba(12,26,54,.55) 0 8px,transparent 8px 24px),
   repeating-linear-gradient(0deg,rgba(12,26,54,.35) 0 4px,transparent 4px 8px),var(--red)}
-.rsvp h2{font-family:var(--display);font-weight:400;font-size:1.7rem;margin:14px 22px 2px}
+.rsvp h2{font-family:var(--display);font-weight:400;font-size:1.5rem;line-height:1.1;margin:16px 62px 6px 22px}
 .close{position:absolute;top:24px;right:14px;width:40px;height:40px;border:0;border-radius:50%;cursor:pointer;
   background:#dfe6f6;color:var(--ink);font:700 20px/1 var(--body)}
 .close:hover{background:#c5cfe6}
@@ -123,42 +123,6 @@ fieldset{border:0;margin:0;padding:0}
 .direct{margin:12px 22px 0;font-size:.85rem;color:#44547a}
 .direct a{color:#1b4fa8;word-break:break-all}
 </style>
-      <div class="shade" id="rsvp-shade" hidden></div>
-      <section class="rsvp" id="rsvp-pop" role="dialog" aria-modal="true" aria-labelledby="rsvp-h" hidden>
-        <div class="plaid" aria-hidden="true"></div>
-        <button type="button" class="close" id="rsvp-close" aria-label="Close RSVP">✕</button>
-        <h2 id="rsvp-h">RSVP</h2>
-        <p class="sub">Fill this in and tap send. It goes straight to the hosts.</p>
-        <form id="rsvp-form" novalidate>
-          <div class="row">
-            <div><label for="guest-name">Your name</label><input type="text" id="guest-name" autocomplete="name" required></div>
-            <div><label for="party-size">How many?</label><input type="number" id="party-size" min="1" max="20" value="1" inputmode="numeric"></div>
-          </div>
-          <fieldset>
-            <legend>Are you coming?</legend>
-            <div class="choice">
-              <label for="attend-yes"><input type="radio" name="attend" id="attend-yes" value="yes" checked>In. Pajamas on.</label>
-              <label for="attend-no"><input type="radio" name="attend" id="attend-no" value="no">Can't make it</label>
-            </div>
-          </fieldset>
-          <div><label for="guest-note">Anything we should know? (optional)</label><textarea id="guest-note" placeholder="Allergies, plus-ones, pajama boasts"></textarea></div>
-          <p class="err" id="rsvp-err" role="alert"></p>
-          <input type="text" id="rsvp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
-          <button type="submit" class="send" id="rsvp-send">Send my RSVP</button>
-        </form>
-        <div class="after" id="rsvp-done" hidden>
-          <strong id="rsvp-done-h"></strong>
-          <div id="rsvp-done-p"></div>
-        </div>
-        <div class="after" id="rsvp-after" hidden>
-          <strong>That didn't send from here.</strong>
-          <div>Tap below to send it from your own email instead, or copy it and email the two addresses below.</div>
-          <pre id="rsvp-text"></pre>
-          <a class="copy" id="rsvp-mailto" href="mailto:jyende@gmail.com,alyssa@insidenetworkco.com" style="display:inline-block;text-decoration:none;margin-right:8px">Open my email</a>
-          <button type="button" class="copy" id="rsvp-copy">Copy RSVP</button>
-        </div>
-        <p class="direct">RSVPs go to <a href="mailto:jyende@gmail.com">jyende@gmail.com</a> and <a href="mailto:alyssa@insidenetworkco.com">alyssa@insidenetworkco.com</a>.</p>
-      </section>
     </div>
   </div>
   <div class="sill" aria-hidden="true"></div>
@@ -177,6 +141,91 @@ fieldset{border:0;margin:0;padding:0}
   <li class="where"><span>Where</span><strong>5852 Pine Tree Drive</strong><small>Miami Beach, FL 33140 · <a href="https://www.google.com/maps/search/?api=1&query=5852+Pine+Tree+Drive+Miami+Beach+FL+33140" target="_blank" rel="noopener">Open map</a></small></li>
   <li><span>Wear</span><strong>Pajamas</strong><small>Ugly sweaters welcome</small></li>
 </ul>
+
+<style>
+/* Present-grab game: an original 8-bit style winter field, drawn on a canvas. Opens when RSVP is tapped. */
+.game{position:fixed;inset:0;z-index:3;background:#6ec3f4;font-family:"Press Start 2P",ui-monospace,monospace;color:#fff;touch-action:none;user-select:none;-webkit-user-select:none}
+.game[hidden]{display:none}
+.game canvas{position:absolute;inset:0;width:100%;height:100%;display:block;cursor:crosshair;image-rendering:pixelated}
+.hud{position:absolute;left:0;right:0;top:0;display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;
+  font-size:clamp(10px,2.6vw,16px);text-shadow:2px 2px 0 #0c1a36;pointer-events:none}
+.hud b{font-weight:400;color:var(--gold)}
+.g-skip{pointer-events:auto;font:inherit;font-size:clamp(8px,2vw,11px);color:#fff;background:#0c1a36;border:3px solid #fff;padding:8px 10px;cursor:pointer}
+.g-banner{position:absolute;left:50%;top:38%;transform:translate(-50%,-50%);width:min(92vw,620px);text-align:center;
+  font-size:clamp(14px,4vw,28px);line-height:1.5;text-shadow:3px 3px 0 #0c1a36;pointer-events:none}
+.g-banner small{display:block;font-size:.5em;margin-top:1em}
+.g-banner[hidden],.g-end[hidden]{display:none}
+.g-end{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(92vw,480px);max-height:calc(100% - 24px);overflow:auto;text-align:center;
+  background:#0c1a36;border:4px solid #fff;box-shadow:0 0 0 4px #0c1a36,8px 8px 0 4px rgba(0,0,0,.35);padding:22px 18px}
+.g-end h3{margin:0 0 14px;font-weight:400;font-size:clamp(14px,4vw,22px);color:var(--gold)}
+.g-end p{margin:0 0 10px;font-size:clamp(9px,2.4vw,12px);line-height:1.8}
+.g-end .bucks{font-size:clamp(26px,9vw,46px);color:#7CFC9A;margin:6px 0 4px;text-shadow:3px 3px 0 #000}
+.g-end .rank{color:var(--gold)}
+.g-btn{display:block;width:100%;margin-top:12px;font:inherit;font-size:clamp(10px,2.8vw,14px);line-height:1.4;color:#fff;background:var(--red);border:4px solid #fff;padding:14px 10px;cursor:pointer}
+.g-btn.alt{background:transparent;border-color:#8fa3cf;color:#cfdaf5;font-size:clamp(8px,2.2vw,11px);padding:10px}
+.endecard{margin:6px 22px 12px;padding:14px 16px;border-radius:14px;color:#fff;display:grid;gap:2px;
+  background:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 10px,transparent 10px 20px),linear-gradient(135deg,var(--pine),#0f4a2d);border:2px dashed var(--gold)}
+.endecard[hidden]{display:none}
+.ec-top{font-weight:700;letter-spacing:.16em;text-transform:uppercase;font-size:.72rem;color:var(--gold)}
+.ec-amt{font-family:var(--display);font-size:2.2rem;line-height:1}
+.ec-sub{font-size:.85rem}
+</style>
+<div class="game" id="game" hidden>
+  <canvas id="game-c" aria-label="Falling presents. Tap or click them to grab them."></canvas>
+  <div class="hud"><span>SCORE <b id="g-score">0</b></span><span>TIME <b id="g-time">20</b></span><button type="button" class="g-skip" id="g-skip">SKIP TO RSVP</button></div>
+  <div class="g-banner" id="g-banner">GRAB THE PRESENTS!<small>Tap as many as you can. Gold ones are worth the most.</small></div>
+  <div class="g-end" id="g-end" role="dialog" aria-labelledby="g-end-h" hidden>
+    <h3 id="g-end-h">TIME'S UP!</h3>
+    <p>You grabbed <span id="g-count">0</span> presents.</p>
+    <p>You can redeem them for</p>
+    <div class="bucks" id="g-bucks">$0</div>
+    <p>in Xmas Bucks</p>
+    <p class="rank" id="g-rank"></p>
+    <button type="button" class="g-btn" id="g-redeem">REDEEM MY ENDE CARD</button>
+    <button type="button" class="g-btn alt" id="g-again">PLAY AGAIN</button>
+  </div>
+</div>
+      <div class="shade" id="rsvp-shade" hidden></div>
+<section class="rsvp" id="rsvp-pop" role="dialog" aria-modal="true" aria-labelledby="rsvp-h" hidden>
+  <div class="plaid" aria-hidden="true"></div>
+  <button type="button" class="close" id="rsvp-close" aria-label="Close RSVP">✕</button>
+  <h2 id="rsvp-h">RSVP</h2>
+  <div class="endecard" id="ende-card" hidden>
+    <span class="ec-top">Ende Card</span>
+    <span class="ec-amt" id="ende-amt">$0</span>
+    <span class="ec-sub">in Xmas Bucks · <span id="ende-rank"></span></span>
+  </div>
+  <p class="sub" id="rsvp-sub">Fill this in and tap send. It goes straight to the hosts.</p>
+  <form id="rsvp-form" novalidate>
+    <div class="row">
+      <div><label for="guest-name">Your name</label><input type="text" id="guest-name" autocomplete="name" required></div>
+      <div><label for="party-size">How many?</label><input type="number" id="party-size" min="1" max="20" value="1" inputmode="numeric"></div>
+    </div>
+    <fieldset>
+      <legend>Are you coming?</legend>
+      <div class="choice">
+        <label for="attend-yes"><input type="radio" name="attend" id="attend-yes" value="yes" checked>In. Pajamas on.</label>
+        <label for="attend-no"><input type="radio" name="attend" id="attend-no" value="no">Can't make it</label>
+      </div>
+    </fieldset>
+    <div><label for="guest-note">Anything we should know? (optional)</label><textarea id="guest-note" placeholder="Allergies, plus-ones, pajama boasts"></textarea></div>
+    <p class="err" id="rsvp-err" role="alert"></p>
+    <input type="text" id="rsvp-hp" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+    <button type="submit" class="send" id="rsvp-send">Send my RSVP</button>
+  </form>
+  <div class="after" id="rsvp-done" hidden>
+    <strong id="rsvp-done-h"></strong>
+    <div id="rsvp-done-p"></div>
+  </div>
+  <div class="after" id="rsvp-after" hidden>
+    <strong>That didn't send from here.</strong>
+    <div>Tap below to send it from your own email instead, or copy it and email the two addresses below.</div>
+    <pre id="rsvp-text"></pre>
+    <a class="copy" id="rsvp-mailto" href="mailto:jyende@gmail.com,alyssa@insidenetworkco.com" style="display:inline-block;text-decoration:none;margin-right:8px">Open my email</a>
+    <button type="button" class="copy" id="rsvp-copy">Copy RSVP</button>
+  </div>
+  <p class="direct">Questions? Email <a href="mailto:jyende@gmail.com">jyende@gmail.com</a> and <a href="mailto:alyssa@insidenetworkco.com">alyssa@insidenetworkco.com</a>.</p>
+</section>
 </main>
 
 <style>
@@ -220,16 +269,86 @@ fieldset{border:0;margin:0;padding:0}
   addEventListener('resize',()=>{size();if(still)draw()});size();draw();
 })();
 
-/* RSVP pop-up over the tree */
+/* RSVP pop-up */
 (function(){
   const $=i=>document.getElementById(i),pop=$('rsvp-pop'),shade=$('rsvp-shade'),open=$('rsvp-open');
-  function show(){pop.hidden=false;shade.hidden=false;open.style.visibility='hidden';$('guest-name').focus({preventScroll:true})}
-  function hide(){pop.hidden=true;shade.hidden=true;open.style.visibility='';open.focus({preventScroll:true})}
-  open.addEventListener('click',show);$('rsvp-close').addEventListener('click',hide);shade.addEventListener('click',hide);
+  function show(){
+    const g=window.partyGame&&window.partyGame.result;
+    $('ende-card').hidden=!g;
+    if(g){$('ende-amt').textContent='$'+g.bucks;$('ende-rank').textContent=g.rank;$('rsvp-h').textContent='Redeem your Ende Card';
+      $('rsvp-sub').textContent='Tell us who is coming and your Xmas Bucks are yours.';$('rsvp-send').textContent='Redeem and RSVP';}
+    pop.hidden=false;shade.hidden=false;$('guest-name').focus({preventScroll:true})}
+  function hide(){pop.hidden=true;shade.hidden=true;if(window.partyGame)window.partyGame.close();open.focus({preventScroll:true})}
+  window.partyRSVP={show,hide};
+  $('rsvp-close').addEventListener('click',hide);shade.addEventListener('click',hide);
   addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden)hide()});
 })();
 
-/* RSVP: sends to both hosts by email. If that fails, falls back to the guest's own email app. */
+/* Present-grab game */
+(function(){
+  const $=i=>document.getElementById(i),box=$('game'),c=$('game-c'),x=c.getContext('2d');
+  const KINDS=[{v:5,box:'#d7322d',lid:'#a3201c',rib:'#ffe9a8',p:.40},{v:5,box:'#1d9a55',lid:'#12683a',rib:'#ffffff',p:.35},
+               {v:10,box:'#3f6fe0',lid:'#2a4cab',rib:'#ffd84d',p:.17},{v:25,box:'#f4c44f',lid:'#c9972a',rib:'#d7322d',p:.08}];
+  const ROUND=20;let w=0,h=0,scene=null,items=[],pops=[],score=0,count=0,left=ROUND,last=0,spawnIn=0,state='off',raf=0,t0=0;
+  const api=window.partyGame={result:null,close(){state='off';cancelAnimationFrame(raf);box.hidden=true}};
+  function rank(b){return b>=250?"Santa's Favorite":b>=120?'Head Elf':b>0?'Stocking Stuffer':'On the Naughty List'}
+  function size(){const d=Math.min(devicePixelRatio||1,2);w=box.clientWidth;h=box.clientHeight;c.width=w*d;c.height=h*d;x.setTransform(d,0,0,d,0,0);x.imageSmoothingEnabled=false;paintScene()}
+  function paintScene(){
+    scene=document.createElement('canvas');scene.width=w;scene.height=h;const g=scene.getContext('2d');
+    const u=Math.max(4,Math.round(Math.min(w,h)/110)),R=(a,b,cw,ch,col)=>{g.fillStyle=col;g.fillRect(Math.round(a/u)*u,Math.round(b/u)*u,Math.ceil(cw/u)*u,Math.ceil(ch/u)*u)};
+    R(0,0,w,h,'#6ec3f4');R(0,h*.45,w,h*.2,'#8fd3f7');
+    [[.12,.14,9],[.62,.09,12],[.84,.24,8],[.36,.27,7]].forEach(([cx,cy,n])=>{R(cx*w,cy*h,n*u,2*u,'#fff');R(cx*w+u,cy*h-u,(n-3)*u,u,'#fff');R(cx*w+2*u,cy*h+2*u,(n-4)*u,u,'#e3f2fb')});
+    const gy=h*.74;                                   // far hills with snow caps
+    for(let i=0;i<w;i+=u){const k=Math.sin(i/w*6.2+1)*.06+Math.sin(i/w*15)*.02;R(i,gy-h*(.08+k),u,h*.3,'#4f9b6a');R(i,gy-h*(.08+k),u,2*u,'#f5f8ff')}
+    R(0,gy,w,h-gy,'#58b03a');                         // field
+    for(let i=0;i<w;i+=u*3){R(i,gy-u,u,u,'#58b03a');R(i+u,gy-2*u,u,2*u,'#3f8f2b')}
+    R(0,gy+u*3,w,u,'#3f8f2b');R(0,h-h*.07,w,h*.07,'#8a5a2b');R(0,h-h*.07,w,u,'#6b431d');
+    for(let i=0;i<w;i+=u*7){R(i+u*2,gy+u*6+((i/u)%3)*u*2,u*2,u,'#f5f8ff')}   // snow patches
+    const tree=(tx,sc)=>{const tu=u*sc,base=gy+u*2;R(tx-tu,base-tu*4,tu*2,tu*4,'#6b431d');
+      for(let r=0;r<5;r++){const half=(2+r*1.4)*tu,ty=base-tu*4-(5-r)*tu*2.6;R(tx-half,ty,half*2,tu*2.8,r%2?'#1d7a4c':'#17693f');R(tx-half,ty,half*2,tu*.8,'#f5f8ff')}};
+    tree(w*.16,2.2);tree(w*.88,1.5);
+    const bx=w*.68,by=gy+u;R(bx,by-u*5,u*10,u*5,'#2f8a34');R(bx+u*2,by-u*7,u*6,u*2,'#2f8a34');R(bx+u*2,by-u*7,u*6,u,'#f5f8ff');R(bx,by-u*5,u*2,u,'#f5f8ff');R(bx+u*8,by-u*5,u*2,u,'#f5f8ff');
+  }
+  function spawn(){let r=Math.random(),k=KINDS[0];for(const o of KINDS){if((r-=o.p)<0){k=o;break}}
+    const s=Math.max(44,Math.min(72,w*.11))*(k.v===25?.85:1),e=(ROUND-left)/ROUND;
+    items.push({k,s,x:8+Math.random()*(w-s-16),y:-s,vy:h/(3.3-e*1.3)*(.8+Math.random()*.5),ph:Math.random()*6.28})}
+  function drawItem(o,t){const q=Math.max(2,Math.round(o.s/12)),px=Math.round((o.x+Math.sin(t/500+o.ph)*6)/q)*q,py=Math.round(o.y/q)*q,s=Math.round(o.s/q)*q;
+    o.dx=px;x.fillStyle='rgba(0,0,0,.18)';x.fillRect(px+q,py+q*2,s,s);
+    x.fillStyle=o.k.box;x.fillRect(px,py+q*3,s,s-q*3);x.fillStyle=o.k.lid;x.fillRect(px-q,py+q*2,s+q*2,q*3);
+    x.fillStyle=o.k.rib;x.fillRect(px+s/2-q,py+q*2,q*2,s-q*2);x.fillRect(px,py+s/2+q,s,q*2);
+    x.fillRect(px+s/2-q*4,py,q*3,q*2);x.fillRect(px+s/2+q,py,q*3,q*2);
+    if(o.k.v===25){x.fillStyle='#fff';x.fillRect(px+q*2,py+q*5,q,q);x.fillRect(px+s-q*3,py+s-q*3,q,q)}}
+  function frame(t){
+    if(state!=='play')return;const dt=Math.min(.05,(t-last)/1000||0);last=t;
+    left=Math.max(0,ROUND-(t-t0)/1000);spawnIn-=dt;
+    if(spawnIn<=0){spawn();spawnIn=.52-.26*(ROUND-left)/ROUND}
+    x.drawImage(scene,0,0);
+    items=items.filter(o=>(o.y+=o.vy*dt)<h+10);for(const o of items)drawItem(o,t);
+    x.font='14px "Press Start 2P",monospace';x.textAlign='center';
+    pops=pops.filter(pp=>(pp.a-=dt*1.6)>0);for(const pp of pops){pp.y-=50*dt;x.globalAlpha=Math.max(0,pp.a);x.fillStyle='#0c1a36';x.fillText(pp.t,pp.x+2,pp.y+2);x.fillStyle=pp.c;x.fillText(pp.t,pp.x,pp.y)}x.globalAlpha=1;
+    $('g-time').textContent=Math.ceil(left);
+    if(left<=0)return finish();raf=requestAnimationFrame(frame)}
+  function grab(e){if(state!=='play')return;const r=c.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top,pad=14;
+    for(let i=items.length-1;i>=0;i--){const o=items[i],ox=o.dx==null?o.x:o.dx;
+      if(mx>=ox-pad&&mx<=ox+o.s+pad&&my>=o.y-pad&&my<=o.y+o.s+pad){items.splice(i,1);score+=o.k.v;count++;
+        pops.push({x:ox+o.s/2,y:o.y,t:'+$'+o.k.v,c:o.k.v===25?'#ffe066':'#fff',a:1});$('g-score').textContent=score;break}}}
+  function finish(){state='end';cancelAnimationFrame(raf);x.drawImage(scene,0,0);
+    api.result={bucks:score,count,rank:rank(score)};
+    $('g-count').textContent=count;$('g-bucks').textContent='$'+score;$('g-rank').textContent='Rank: '+api.result.rank;
+    $('g-end').hidden=false;$('g-redeem').focus({preventScroll:true})}
+  function start(){box.hidden=false;size();items=[];pops=[];score=0;count=0;left=ROUND;spawnIn=0;api.result=null;
+    $('g-score').textContent='0';$('g-time').textContent=ROUND;$('g-end').hidden=true;$('g-banner').hidden=false;$('g-skip').hidden=false;
+    x.drawImage(scene,0,0);state='ready';
+    setTimeout(()=>{if(state!=='ready')return;$('g-banner').hidden=true;state='play';t0=last=performance.now();raf=requestAnimationFrame(frame)},1600)}
+  function toForm(){if(state==='play'||state==='ready'){state='end';cancelAnimationFrame(raf)}$('g-end').hidden=true;$('g-banner').hidden=true;$('g-skip').hidden=true;window.partyRSVP.show()}
+  $('rsvp-open').addEventListener('click',start);
+  c.addEventListener('pointerdown',e=>{e.preventDefault();grab(e)});
+  $('g-skip').addEventListener('click',toForm);$('g-redeem').addEventListener('click',toForm);$('g-again').addEventListener('click',start);
+  addEventListener('resize',()=>{if(!box.hidden){size();if(state!=='play')x.drawImage(scene,0,0)}});
+  addEventListener('keydown',e=>{if(e.key==='Escape'&&!box.hidden&&$('rsvp-pop').hidden)api.close()});
+})();
+
+/* RSVP: saved to the guest list (/api/rsvp). If that fails, falls back to the guest's own email app. */
 (function(){
   const HOST='jyende@gmail.com',CC='alyssa@insidenetworkco.com',TO=HOST+','+CC;
   const $=i=>document.getElementById(i);
@@ -242,7 +361,9 @@ fieldset{border:0;margin:0;padding:0}
       'Name: '+name, yes?'Coming: Yes, pajamas on':"Coming: No, can't make it"];
     if(yes)lines.push('Party of: '+n);
     if(note)lines.push('Note: '+note);
-    return {name,yes,n,note,subject,body:lines.join('\n')};
+    const g=window.partyGame&&window.partyGame.result;
+    if(g)lines.push('Ende Card: $'+g.bucks+' in Xmas Bucks ('+g.count+' presents, '+g.rank+')');
+    return {name,yes,n,note,g,subject,body:lines.join('\n')};
   }
   function fallback(m){
     $('rsvp-mailto').href='mailto:'+TO+'?subject='+encodeURIComponent(m.subject)+'&body='+encodeURIComponent(m.body);
@@ -256,16 +377,15 @@ fieldset{border:0;margin:0;padding:0}
     err.textContent='';after.hidden=true;send.disabled=true;send.textContent='Sending…';
     try{
       const ctl=new AbortController(),timer=setTimeout(()=>ctl.abort(),15000);
-      const r=await fetch('https://formsubmit.co/ajax/'+HOST,{method:'POST',signal:ctl.signal,
+      const r=await fetch('/api/rsvp/',{method:'POST',signal:ctl.signal,
         headers:{'Content-Type':'application/json','Accept':'application/json'},
-        body:JSON.stringify({_subject:m.subject,_cc:CC,_template:'table',_captcha:'false',_honey:$('rsvp-hp').value,
-          Name:m.name,Coming:m.yes?'Yes, pajamas on':"No, can't make it",'Party of':m.yes?String(m.n):'-',Note:m.note||'-'})});
+        body:JSON.stringify({name:m.name,coming:m.yes,size:m.n,note:m.note,hp:$('rsvp-hp').value,bucks:m.g?m.g.bucks:null,presents:m.g?m.g.count:null})});
       clearTimeout(timer);
       const j=await r.json().catch(()=>({}));
-      if(!r.ok||String(j.success)!=='true')throw new Error('not sent');
+      if(!r.ok||j.ok!==true)throw new Error('not sent');
       form.hidden=true;form.style.display='none';
       $('rsvp-done-h').textContent=m.yes?"You're on the list, "+m.name+'.':'Sorry to miss you, '+m.name+'.';
-      $('rsvp-done-p').textContent=m.yes?'See you Friday, December 25 at 2:00 PM. Pajamas on.':'Your RSVP went to the hosts.';
+      $('rsvp-done-p').textContent=(m.yes?'See you Friday, December 25 at 2:00 PM. Pajamas on.':'Your RSVP went to the hosts.')+(m.g?' Your Ende Card is loaded with $'+m.g.bucks+' in Xmas Bucks.':'');
       done.hidden=false;
     }catch(_){fallback(m)}
   });

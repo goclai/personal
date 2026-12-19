@@ -12,5 +12,9 @@
 
 export default {
   '/wedding-venues': { mode: 'public', title: 'Wedding venue shortlist' },
+  // The guest list must stay above '/pajama-party': the first matching line wins.
+  '/pajama-party/guests': { mode: 'password', title: 'Pajama party guest list' },
+  // Never set a password for this one: it keeps the raw guest list address closed.
+  '/api/guests': { mode: 'password', title: 'Pajama party guest list' },
   '/pajama-party': { mode: 'public', title: 'Ende Lonely Jew on XMas Pajama Party' },
 };
