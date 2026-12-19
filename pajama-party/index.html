@@ -183,14 +183,14 @@ fieldset{border:0;margin:0;padding:0}
 <div class="game" id="game" hidden>
   <canvas id="game-c" aria-label="Falling presents. Tap or click them to grab them."></canvas>
   <div class="hud"><span>SCORE <b id="g-score">0</b></span><span>TIME <b id="g-time">20</b></span><button type="button" class="g-skip" id="g-skip">SKIP TO RSVP</button></div>
-  <div class="g-banner" id="g-banner">GRAB THE PRESENTS!<small>Tap as many as you can. Gold ones are worth the most.</small><small id="g-beat"></small></div>
+  <div class="g-banner" id="g-banner">GRAB THE PRESENTS!<small>Tap as many as you can. Gold ones are worth the most. High score on Xmas wins a prize.</small><small id="g-beat"></small></div>
   <div class="g-end" id="g-end" role="dialog" aria-labelledby="g-end-h" hidden>
     <h3 id="g-end-h">TIME'S UP!</h3>
     <p>You grabbed <span id="g-count">0</span> presents.</p>
     <div class="bucks" id="g-bucks">0</div>
     <p>points<span id="g-best"></span></p>
     <p class="rank" id="g-rank"></p>
-    <p>Will it still be the high score on Xmas?</p>
+    <p>Winner gets a prize. See if you get the high score on Xmas!</p>
     <button type="button" class="g-btn" id="g-redeem">POST MY SCORE + RSVP</button>
     <button type="button" class="g-btn alt" id="g-again">PLAY AGAIN</button>
   </div>
@@ -286,7 +286,7 @@ fieldset{border:0;margin:0;padding:0}
     const g=window.partyGame&&window.partyGame.result;
     $('ende-card').hidden=!g;
     if(g){$('ende-amt').textContent=g.score+' points';$('ende-rank').textContent=g.status;$('rsvp-h').textContent='Post your score';
-      $('rsvp-sub').textContent='RSVP to put your score on the board.';$('rsvp-send').textContent='Post score and RSVP';}
+      $('rsvp-sub').textContent='RSVP to put your score on the board. Winner gets a prize.';$('rsvp-send').textContent='Post score and RSVP';}
     pop.hidden=false;shade.hidden=false;$('guest-name').focus({preventScroll:true})}
   function hide(){pop.hidden=true;shade.hidden=true;if(window.partyGame)window.partyGame.close();open.focus({preventScroll:true})}
   window.partyRSVP={show,hide};
